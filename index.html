@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Black Line: velodrome sprint lab</title>
+<title>Factors sims: velodrome sprint lab</title>
 <meta name="claude:search" content="A 250 m indoor velodrome sprint simulator for flying 200, team sprint and keirin, connecting to smart trainers and power meters over Web Bluetooth with a keyboard demo mode. A 2.5D isometric and top-down track view with ghost riders, a derny and AI keirin riders, live telemetry, power analytics and FIT, TCX and CSV export. Similar to a track cycling training game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#f2f5f9;--dim:#9aa6b8;--bg:#0d1118;--panel:rgba(14,18,26,.86);--line:rgba(255,255,255,.12);--red:#e3202b;--cyan:#4fd1ff;--gold:#ffc93c;--green:#4ade80}
+:root{color-scheme:dark;--ink:#f2f5f9;--dim:#9aa6b8;--bg:#120c1c;--panel:rgba(24,14,36,.88);--line:rgba(236,200,255,.14);--red:#ff3d9a;--cyan:#c08cff;--gold:#ffc93c;--green:#4ade80}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
 h1,h2,h3,h4,.lab,.clock,.big,.btn,.seg button{font-family:"Barlow Condensed",Barlow,sans-serif}
@@ -19,7 +19,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wrap{width:min(1280px,100%);margin:0 auto;padding:26px 20px 60px}
 .brand{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px}
 .brand h1{font-size:60px;line-height:.9;margin:0;font-weight:800}
-.brand h1 span{display:inline-block;width:58px;height:8px;background:#000;border-top:3px solid #fff;border-bottom:3px solid #fff;vertical-align:middle;margin:0 10px 8px}
+.brand h1{background:linear-gradient(90deg,#ff3d9a,#c08cff 60%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}.brand h1 span{display:inline-block;width:14px}
 .brand p{margin:0;color:var(--dim);max-width:620px;flex:1}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;backdrop-filter:blur(8px)}
 .card h2{margin:0 0 4px;font-size:30px}.card h3{margin:12px 0 6px;font-size:19px;color:var(--dim)}.card h4{margin:10px 0 4px;font-size:16px;color:var(--dim)}.card p{color:var(--dim);margin:4px 0 10px}
@@ -27,11 +27,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ev{display:flex;flex-direction:column;gap:6px}.ev>.btn:last-child,.ev>.row-btns:last-child{margin-top:auto}
 .conn{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.conn .note{width:100%}
 .btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:19px;letter-spacing:.03em;min-height:44px;cursor:pointer}
-.btn.alt{background:#222a38;border:1px solid var(--line)}.btn.cy{background:var(--cyan);color:#06121a}
+.btn.alt{background:#2a1c3c;border:1px solid var(--line)}.btn.cy{background:linear-gradient(90deg,#ff3d9a,#a66bff);color:#fff}
 .btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 .mini{background:#222a38;border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:#151b26;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700;font-size:17px;min-height:40px;cursor:pointer}.seg button.on{background:var(--cyan);color:#06121a;border-color:var(--cyan)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:#1d1329;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700;font-size:17px;min-height:40px;cursor:pointer}.seg button.on{background:var(--cyan);color:#1a0b26;border-color:var(--cyan)}
 .f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;color:var(--dim);font-size:14px}
 .f input,.f select{width:110px;background:#0f141d;border:1px solid var(--line);border-radius:8px;padding:7px 8px;font-size:16px}
 textarea{width:100%;background:#0f141d;border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -128,13 +128,14 @@ const DEFAULTS = {
   },
   env: { tempC: 22, hPa: 1013, rh: 50 },
   f200: { target: 10.50, pb: 10.71, windupLaps: 2.5 },
+  f100: { target: 5.10, pb: 5.30, windupLaps: 2.5 },
   ts: {
     role: 'P1', sitCad: 140,
     team: { P1: { inch: 94, lap: 18.9 }, P2: { inch: 106, lap: 14.0 }, P3: { inch: 112, lap: 14.5 } },
     squad: 'bench', bench: [17.60, 13.20, 13.60]
   },
   keirin: { level: 'national', userJump: 250 },
-  ghostSel: { f200: ['target', 'pbtime', 'lv10.00'], ts: ['bench'], keirin: [] },
+  ghostSel: { f200: ['target', 'pbtime', 'lv10.00'], f100: ['target', 'pbtime', 'lv10.00'], ts: ['bench'], keirin: [] },
   trainer: { control: true },
   ui: { view: 'fp', voice: true }
 };
@@ -177,6 +178,7 @@ const TR = (() => {
   const c = TRACK_CFG, R = c.R, A = Math.PI * R, Ls = (c.L - 2 * A) / 2;
   const t = Object.assign({}, c, { A, Ls, bB: c.bendBankDeg * D2R, bS: c.straightBankDeg * D2R });
   t.finish = Ls - c.finishBeforeBend;            // home straight, s measured from start of home straight
+  t.line100 = mod(t.finish - 100, c.L);
   t.line200 = mod(t.finish - 200, c.L);          // falls in bend 1–2
   t.pursuitH = Ls / 2; t.pursuitB = Ls + A + Ls / 2;
   t.B1 = [Ls, Ls + A]; t.B2 = [2 * Ls + A, c.L];
@@ -305,7 +307,7 @@ async function bleConnect() {
   } catch (e) {
     const m = String(e && e.message || e);
     BLE.status = /permissions policy|disallowed|SecurityError|not allowed in this context/i.test(m + (e && e.name)) && window.top !== window
-      ? 'Bluetooth is blocked inside this preview. Open the Black Line website (or the downloaded file) directly in Chrome and connect there.'
+      ? 'Bluetooth is blocked inside this preview. Open the Factors sims website (or the downloaded file) directly in Chrome and connect there.'
       : /cancel/i.test(m) ? 'No device picked. Spin the pedals to wake the trainer, close Zwift / the Wahoo app, then press Connect again.'
       : /globally disabled|adapter not available|bluetooth.*(off|unavailable)/i.test(m) ? 'Chrome can\'t reach Bluetooth. Turn Bluetooth on (on a Mac also allow Chrome under System Settings → Privacy & Security → Bluetooth) and try again.'
       : 'Not connected: ' + m;
@@ -428,7 +430,10 @@ function playGhost(g, t) {
 }
 function ghostTimeAt(traj, d) { if (!traj.length) return null; for (let i = 1; i < traj.length; i++) if (traj[i][1] >= d) { const a = traj[i - 1], b = traj[i]; return a[0] + (b[0] - a[0]) * (d - a[1]) / Math.max(1e-6, b[1] - a[1]); } const l = traj[traj.length - 1]; return l[3] > 0 ? l[0] + (d - l[1]) / l[3] : null; }
 
-/* =========================== FLYING 200 =========================== */
+/* =========================== FLYING 200 / FLYING 100 =========================== */
+let FK = 'f200', FZ = 200;                                   // which flying effort the planners are working on
+function setZone(k) { FK = k; FZ = k === 'f100' ? 100 : 200; }
+const zStart = () => mod(TR.finish - FZ, TR.L);
 function f200Lane(rem, W, dive) {
   const top = dive + 110;
   if (rem > W - 20) return 0.8;                                  // after the push-off
@@ -441,7 +446,7 @@ function f200Lane(rem, W, dive) {
 function windupP(rem, dive) { if (rem > dive + 170) return 240 + 220 * smooth(dive + 420, dive + 170, rem); return 460 + 760 * smooth(dive + 170, dive, rem); }
 const sitNow = (r, rem) => cadOf(r) >= r.cOpt - 8 || rem <= 2;
 function simF200({ dive, W, over = {}, powerFn = null, record = false, dt = DT }) {
-  const r = newRider(Object.assign({ s0: mod(TR.line200 - W, TR.L), y: 0.8, yT: 0.8, v: 5, lat: 3.5 }, over));
+  const r = newRider(Object.assign({ s0: mod(zStart() - W, TR.L), y: 0.8, yT: 0.8, v: 5, lat: 3.5 }, over));
   let t = 0, ts = null, t200 = null, vr = 0, ve = 0, split = null, nextRec = 0; const traj = [];
   while (t < 160) {
     const rem = W - r.dist; r.yT = f200Lane(rem, W, dive);
@@ -451,8 +456,8 @@ function simF200({ dive, W, over = {}, powerFn = null, record = false, dt = DT }
     if (record && t >= nextRec) { traj.push([+t.toFixed(2), +r.dist.toFixed(3), +r.y.toFixed(3), +r.v.toFixed(3)]); nextRec += 0.1; }
     physStep(r, P, dt); t += dt;
     if (t200 === null && W - r.dist <= 0) { t200 = t; ve = r.v; }
-    if (t200 !== null && split === null && r.dist - W >= 100) split = t - t200;
-    if (t200 !== null && r.dist - W >= 200) { if (record) traj.push([+t.toFixed(2), +r.dist.toFixed(3), +r.y.toFixed(3), +r.v.toFixed(3)]); return { time: t - t200, vr, ve, split, dive, traj }; }
+    if (t200 !== null && split === null && r.dist - W >= FZ / 2) split = t - t200;
+    if (t200 !== null && r.dist - W >= FZ) { if (record) traj.push([+t.toFixed(2), +r.dist.toFixed(3), +r.y.toFixed(3), +r.v.toFixed(3)]); return { time: t - t200, vr, ve, split, dive, traj }; }
   }
   return { time: 99, vr, ve, split, dive, traj };
 }
@@ -461,10 +466,11 @@ function optimizeDive(over, W) {
   for (const d of [best.dive - 2.5, best.dive + 2.5]) { const o = simF200({ dive: d, W, over, dt: 1 / 30 }); if (o.time < best.time) best = o; }
   return best;
 }
-function simTimed(P, ve) { const r = newRider({ s0: TR.line200, v: ve, y: 0.3, yT: 0.3 }); let t = 0; while (r.dist < 200 && t < 40) { physStep(r, P, 1 / 30); t += 1 / 30; } return t; }
-function planF200() {
-  const W = S.f200.windupLaps * TR.L, o = optimizeDive({}, W);
-  return { W, dive: o.dive, vr: o.vr, ve: o.ve, pred: o.time, predSplit: o.split, holdP: bisect(p => simTimed(p, 200 / S.f200.target * 1.02), 200, 4000, S.f200.target, false, 30) };
+function simTimed(P, ve) { const r = newRider({ s0: zStart(), v: ve, y: 0.3, yT: 0.3 }); let t = 0; while (r.dist < FZ && t < 40) { physStep(r, P, 1 / 30); t += 1 / 30; } return t; }
+function planF200(k = FK) {
+  setZone(k); const C = S[k];
+  const W = C.windupLaps * TR.L, o = optimizeDive({}, W);
+  return { W, dive: o.dive, vr: o.vr, ve: o.ve, pred: o.time, predSplit: o.split, holdP: bisect(p => simTimed(p, FZ / C.target * 1.02), 200, 4000, C.target, false, 30), key: k, Z: FZ };
 }
 function pMaxFor(target, dive, W) { return bisect(pm => simF200({ dive, W, over: { pMax: pm }, dt: 1 / 30 }).time, 600, 4000, target, false, 22); }
 const F200_LEVELS = [
@@ -480,21 +486,23 @@ function relTraj(traj, dD) {
   const i = traj.findIndex(p => p[0] > tD); if (i > 0) out[0] = [0, dD, traj[i - 1][2], traj[i - 1][3]];
   return out;
 }
-function scaledGhost(ref, W, dD, T) {      // stretch the reference sprint so the 200 takes exactly T s
-  const rel = relTraj(ref.traj, dD), tW = ghostTimeAt(rel, W), t2 = ghostTimeAt(rel, W + 200);
+function scaledGhost(ref, W, dD, T) {      // stretch the reference sprint so the zone takes exactly T s
+  const rel = relTraj(ref.traj, dD), tW = ghostTimeAt(rel, W), t2 = ghostTimeAt(rel, W + FZ);
   const k = T / (t2 - tW);
   return rel.map(p => [+(p[0] * k).toFixed(3), p[1], p[2], +(p[3] / k).toFixed(3)]);
 }
 function buildF200Ghosts(plan) {
-  const sel = S.ghostSel.f200 || [], W = plan.W, s0 = mod(TR.line200 - W, TR.L), dD = W - plan.dive, out = [];
+  setZone(plan.key); const C = S[FK], sel = S.ghostSel[FK] || [], W = plan.W, s0 = mod(zStart() - W, TR.L), dD = W - plan.dive, out = [];
   const cols = ['#4fd1ff', '#ffc93c', '#a78bfa', '#4ade80', '#f472b6', '#fb923c'];
   const ref = simF200({ dive: plan.dive, W, record: true });
+  // flying 100 levels are the same riders: their F200 pace converted through your own 100/200 profile
+  let lvT = t => t; if (FK === 'f100') { const p2 = planF200('f200'); setZone('f100'); lvT = t => t * plan.pred / p2.pred; }
   const add = (name, rel, time) => { if (rel.length > 2) out.push(makeGhost(name, cols[out.length % cols.length], rel, s0, { time, rel: true, syncD: rel[0][1] })); };
-  if (sel.includes('target')) add('Target ' + fmt(S.f200.target, 2), scaledGhost(ref, W, dD, S.f200.target), S.f200.target);
-  if (sel.includes('pbtime')) add('PB ' + fmt(S.f200.pb, 2), scaledGhost(ref, W, dD, S.f200.pb), S.f200.pb);
-  for (const L of F200_LEVELS) if (sel.includes(L.id)) add(fmt(L.t, 2) + ' ' + L.label, scaledGhost(ref, W, dD, L.t), L.t);
-  if (sel.includes('pb')) { const g = GhostStore.best('f200'); if (g) add('Saved PB ' + fmt(g.time, 2), relTraj(g.traj, dD), g.time); }
-  for (const id of sel) { if (id === 'target' || id === 'pb' || id === 'pbtime' || id.startsWith('lv')) continue; const g = GhostStore.all().find(x => x.id === id && x.event === 'f200'); if (!g) continue;
+  if (sel.includes('target')) add('Target ' + fmt(C.target, 2), scaledGhost(ref, W, dD, C.target), C.target);
+  if (sel.includes('pbtime')) add('PB ' + fmt(C.pb, 2), scaledGhost(ref, W, dD, C.pb), C.pb);
+  for (const L of F200_LEVELS) if (sel.includes(L.id)) { const T = lvT(L.t); add(fmt(T, 2) + ' ' + L.label, scaledGhost(ref, W, dD, T), T); }
+  if (sel.includes('pb')) { const g = GhostStore.best(FK); if (g) add('Saved PB ' + fmt(g.time, 2), relTraj(g.traj, dD), g.time); }
+  for (const id of sel) { if (id === 'target' || id === 'pb' || id === 'pbtime' || id.startsWith('lv')) continue; const g = GhostStore.all().find(x => x.id === id && x.event === FK); if (!g) continue;
     if (g.watts) { const hz = g.hz || 1; const o = simF200({ dive: plan.dive, W, powerFn: t => g.watts[Math.min(g.watts.length - 1, Math.floor(t * hz))], record: true }); add(g.name, relTraj(o.traj, dD), o.time); }
     else add(g.name, relTraj(g.traj, dD), g.time); }
   out.sort((a, b) => (a.time || 99) - (b.time || 99));
@@ -510,10 +518,10 @@ function syncF200Ghosts(run) {
 }
 function makeF200(opts = {}) {
   RHO = airDensity();
-  const plan = planF200(), W = plan.W, s0 = mod(TR.line200 - W, TR.L);
+  const key = opts.zone || 'f200', plan = planF200(key), Z = plan.Z, C = S[key], W = plan.W, zs = mod(TR.finish - Z, TR.L), s0 = mod(zs - W, TR.L), title = 'Flying ' + Z;
   const me = newRider({ s0, y: 0.8, yT: 0.8, v: 5, lat: 3.5 });
   if (opts.botPMax) me.pMax = opts.botPMax;
-  const run = { kind: 'f200', title: 'Flying 200', t: 0, phase: 'roll', me, riders: [me], ghosts: buildF200Ghosts(plan), plan, W, flags: {}, splits: [], tsStart: null, cue: null, lapLen: TR.L, totalDist: W + 200 };
+  const run = { kind: key, title, t: 0, phase: 'roll', me, riders: [me], ghosts: buildF200Ghosts(plan), plan, W, flags: {}, splits: [], tsStart: null, cue: null, lapLen: TR.L, totalDist: W + Z };
   setCue(run, 'PUSH OFF', 'Spin lightly, 80–90 rpm. The holder sends you up the track.', '#4fd1ff', 3);
   run.botPower = () => { const rem = W - me.dist; if (run.phase === 'done') return 150; if (rem > plan.dive && run.phase !== 'timed') return windupP(rem, plan.dive); return sprintP(me, run.t - (run.tsStart ?? run.t)); };
   run.update = (dt, P) => {
@@ -523,15 +531,15 @@ function makeF200(opts = {}) {
     if (run.phase === 'roll') { me.v = Math.max(me.v, 5); if (run.t > 1.5) { run.phase = 'windup'; setCue(run, 'ROLL OUT', 'Seated. Start working your way up the banking.', '#4fd1ff'); } }
     if (run.phase === 'windup') {
       if (rem < W - 60) once(run, 'climb', () => setCue(run, 'CLIMB TO THE RAIL', 'Up near the balustrade over the next lap and a half, about ' + Math.round(windupP(plan.dive + 300, plan.dive)) + ' W.', '#4fd1ff', 3));
-      if (rem < plan.dive + 170) once(run, 'build', () => setCue(run, 'WIND IT UP', 'Build to ' + fmt(plan.vr * 3.6, 0) + ' km/h by the ' + locName(TR.line200 - plan.dive) + '.', '#ffc93c', 3));
+      if (rem < plan.dive + 170) once(run, 'build', () => setCue(run, 'WIND IT UP', 'Build to ' + fmt(plan.vr * 3.6, 0) + ' km/h by the ' + locName(zs - plan.dive) + '.', '#ffc93c', 3));
       if (rem <= plan.dive) once(run, 'dive', () => { beep(1200, 0.08); run.tsStart = run.t; me.posture = 'standing'; setCue(run, 'DIVE — STAND — GO', me.v >= plan.vr * 0.96 ? 'Full gas down the banking into the sprinter\'s lane.' : 'You\'re ' + fmt((plan.vr - me.v) * 3.6, 1) + ' km/h short up top. Empty it now.', '#e3202b', 2.4); });
       if (run.flags.dive && me.posture === 'standing' && sitNow(me, rem)) { me.posture = 'seated'; once(run, 'sit', () => setCue(run, 'SIT — BLACK LINE', 'Smooth, low and still to the line.', '#4ade80', 1.8)); }
       if (rem <= 0) { run.phase = 'timed'; run.t200 = 0; run.vEntry = me.v; me.posture = 'seated'; if (run.tsStart == null) run.tsStart = run.t; beep(1500, 0.06); }
     }
     if (run.phase === 'timed') {
       run.t200 += dt; const x = me.dist - W;
-      if (x >= 100 && run.splits.length === 0) { run.splits.push(run.t200); beep(1000, 0.05); setCue(run, fmt(run.t200, 2), '100 m split', '#fff', 1.6, false); say(fmt(run.t200, 2)); }
-      if (x >= 200) { const over = (x - 200) / Math.max(me.v, 1); run.final = run.t200 - over; run.splits.push(run.final); run.phase = 'done'; run.doneT = run.t; beep(1800, 0.35); setCue(run, fmt(run.final, 3), run.final <= S.f200.target ? 'Under target!' : 'Spin it out.', run.final <= S.f200.target ? '#4ade80' : '#fff', 3, false); say(fmt(run.final, 2)); }
+      if (x >= Z / 2 && run.splits.length === 0) { run.splits.push(run.t200); beep(1000, 0.05); setCue(run, fmt(run.t200, 2), Z / 2 + ' m split', '#fff', 1.6, false); say(fmt(run.t200, 2)); }
+      if (x >= Z) { const over = (x - Z) / Math.max(me.v, 1); run.final = run.t200 - over; run.splits.push(run.final); run.phase = 'done'; run.doneT = run.t; beep(1800, 0.35); setCue(run, fmt(run.final, 3), run.final <= C.target ? 'Under target!' : 'Spin it out.', run.final <= C.target ? '#4ade80' : '#fff', 3, false); say(fmt(run.final, 2)); }
     }
     if (run.phase === 'done') { me.yT = 1.0; if (run.t - run.doneT > 2.5) run.done = true; }
     syncF200Ghosts(run);
@@ -540,11 +548,11 @@ function makeF200(opts = {}) {
     const rem = W - me.dist, g = run.ghosts.find(x => x.name.startsWith('Target')) || run.ghosts[0];
     let delta = null; if (g && g.t0 != null) { const tg = ghostTimeAt(g.traj, me.dist); if (tg != null) delta = (run.t - g.t0) - tg; }
     return { clock: run.phase === 'timed' ? run.t200 : run.phase === 'done' ? run.final : run.t, main: run.phase === 'timed' || run.phase === 'done' ? fmt(run.phase === 'done' ? run.final : run.t200, 3) : Math.max(0, rem).toFixed(0) + ' m',
-      sub: run.phase === 'timed' || run.phase === 'done' ? 'timed 200' : 'to the 200 m line · ' + locName(posOf(me)), lap: Math.min(4, Math.floor(me.dist / TR.L) + 1) + ' / ' + Math.ceil((W + 200) / TR.L), remaining: Math.max(0, W + 200 - me.dist), delta, deltaName: g ? g.name : null,
-      plan: [['Profile predicts', fmt(plan.pred, 2) + ' s'], ['Dive at', Math.round(plan.dive) + ' m · ' + locName(TR.line200 - plan.dive)], ['Speed at the rail', fmt(plan.vr * 3.6, 1) + ' km/h'], ['At the 200 line', fmt(plan.ve * 3.6, 1) + ' km/h'], ['Hold for ' + fmt(S.f200.target, 2), Math.round(plan.holdP) + ' W']],
-      splits: [['100 m', run.splits[0]], ['200 m', run.splits[1]]] };
+      sub: run.phase === 'timed' || run.phase === 'done' ? 'timed ' + Z : 'to the ' + Z + ' m line · ' + locName(posOf(me)), lap: Math.min(4, Math.floor(me.dist / TR.L) + 1) + ' / ' + Math.ceil((W + Z) / TR.L), remaining: Math.max(0, W + Z - me.dist), delta, deltaName: g ? g.name : null,
+      plan: [['Profile predicts', fmt(plan.pred, 2) + ' s'], ['Dive at', Math.round(plan.dive) + ' m · ' + locName(zs - plan.dive)], ['Speed at the rail', fmt(plan.vr * 3.6, 1) + ' km/h'], ['At the ' + Z + ' line', fmt(plan.ve * 3.6, 1) + ' km/h'], ['Hold for ' + fmt(C.target, 2), Math.round(plan.holdP) + ' W']],
+      splits: [[Z / 2 + ' m', run.splits[0]], [Z + ' m', run.splits[1]]] };
   };
-  run.result = () => ({ event: 'f200', title: 'Flying 200', time: run.final, splits: run.splits, vEntry: run.vEntry, measureFrom: 0, measureTo: W + 200, timedFrom: W });
+  run.result = () => ({ event: key, title, time: run.final, splits: run.splits, vEntry: run.vEntry, measureFrom: 0, measureTo: W + Z, timedFrom: W });
   return run;
 }
 
@@ -787,8 +795,8 @@ const Render = (() => {
       }
     }
     polyline(0, '#0b0b0b', Math.max(1.5, cam.k * 0.06)); polyline(TR.red, '#d21f28', Math.max(1.5, cam.k * 0.05)); polyline(TR.blue, '#1f4fc0', Math.max(1.5, cam.k * 0.05));
-    cross(TR.finish, 0.72, '#f4f4f4'); cross(TR.finish, 0.06, '#111'); cross(TR.line200, 0.08, '#ffffff'); cross(TR.pursuitH, 0.07, '#d21f28'); cross(TR.pursuitB, 0.07, '#d21f28');
-    label(TR.finish, -2.6, 'FINISH', '#fff'); label(TR.line200, -2.6, '200 m', '#ffc93c');
+    cross(TR.finish, 0.72, '#f4f4f4'); cross(TR.finish, 0.06, '#111'); cross(TR.line200, 0.08, '#ffffff'); cross(TR.line100, 0.08, '#ffffff'); cross(TR.pursuitH, 0.07, '#d21f28'); cross(TR.pursuitB, 0.07, '#d21f28');
+    label(TR.finish, -2.6, 'FINISH', '#fff'); label(TR.line200, -2.6, '200 m', '#ffc93c'); label(TR.line100, -2.6, '100 m', '#c08cff');
     // balustrade: a low wall on the outer edge
     if (cam.hk > 0) for (let i = 0; i < SS.length - 1; i++) { const A = GEO[i][6], B = GEO[i + 1][6]; const a = P(A.x, A.z, A.h), b = P(B.x, B.z, B.h), c = P(B.x, B.z, B.h + 1.1), d = P(A.x, A.z, A.h + 1.1); g.fillStyle = 'rgba(235,240,247,.55)'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); }
     polyline(7.0, '#eef2f7', Math.max(2, cam.k * 0.08));
@@ -892,9 +900,9 @@ const FP = window.THREE ? (() => {
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), new THREE.MeshStandardMaterial({ color: 0x232833, roughness: 1 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.3; scene.add(floor);
     // cross lines
     const cross = (s0, wdt, color) => { const ys = cols, pos = [], idx = []; for (let i = 0; i <= 1; i++) { const s = s0 + (i - 0.5) * wdt; ys.forEach(y => { const p = trackPoint(s, y); pos.push(p.x, p.h + 0.012, p.z); }); } const n = ys.length; for (let j = 0; j < n - 1; j++) idx.push(j, j + n, j + 1, j + 1, j + n, j + n + 1); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, roughness: 0.5, side: THREE.DoubleSide })); m.receiveShadow = true; scene.add(m); };
-    cross(TR.finish, 0.72, 0xf6f6f6); cross(TR.finish, 0.05, 0x050505); cross(TR.line200, 0.06, 0xf6f6f6); cross(TR.pursuitH, 0.05, 0xd21f28); cross(TR.pursuitB, 0.05, 0xd21f28);
+    cross(TR.finish, 0.72, 0xf6f6f6); cross(TR.finish, 0.05, 0x050505); cross(TR.line200, 0.06, 0xf6f6f6); cross(TR.line100, 0.06, 0xf6f6f6); cross(TR.pursuitH, 0.05, 0xd21f28); cross(TR.pursuitB, 0.05, 0xd21f28);
     // balustrade: white ad boards, glass, rail
-    const ads = tex(2048, 128, (x, w, h) => { const it = [['BLACK LINE', '#e3202b'], ['250 M', '#1d4fc0'], ['FLYING 200', '#111'], ['TEAM SPRINT', '#0a7d5a'], ['KEIRIN', '#111'], ['UCI CLASS 1', '#1d4fc0'], ['SPRINT', '#e3202b'], ['BLACK LINE', '#111']]; it.forEach(([t, c], i) => { const W = w / it.length; x.fillStyle = '#fff'; x.fillRect(i * W, 0, W, h); x.fillStyle = '#d5d9df'; x.fillRect(i * W, 0, 3, h); x.fillStyle = c; x.font = '800 58px "Barlow Condensed",sans-serif'; x.textAlign = 'center'; x.fillText(t, i * W + W / 2, 86, W - 20); }); }, true);
+    const ads = tex(2048, 128, (x, w, h) => { const it = [['FACTORS SIMS', '#e0217f'], ['250 M', '#1d4fc0'], ['FLYING 200', '#111'], ['FLYING 100', '#7c3aed'], ['TEAM SPRINT', '#0a7d5a'], ['KEIRIN', '#111'], ['UCI CLASS 1', '#1d4fc0'], ['SPRINT', '#e3202b'], ['FACTORS SIMS', '#7c3aed']]; it.forEach(([t, c], i) => { const W = w / it.length; x.fillStyle = '#fff'; x.fillRect(i * W, 0, W, h); x.fillStyle = '#d5d9df'; x.fillRect(i * W, 0, 3, h); x.fillStyle = c; x.font = '800 58px "Barlow Condensed",sans-serif'; x.textAlign = 'center'; x.fillText(t, i * W + W / 2, 86, W - 20); }); }, true);
     ribbon(0.5, [0, 0.72].map((hh, j) => s => { const p = trackPoint(s, 7.0); return [p.x, p.h + hh, p.z, -s / 32, j ? 1 : 0]; }), new THREE.MeshStandardMaterial({ map: ads, roughness: 0.6, side: THREE.DoubleSide }));
     ribbon(0.5, [0.72, 1.32].map((hh, j) => s => { const p = trackPoint(s, 7.0); return [p.x, p.h + hh, p.z, 0, j]; }), new THREE.MeshStandardMaterial({ color: 0xaed8ff, roughness: 0.05, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }));
     ribbon(0.5, [1.3, 1.36].map((hh, j) => s => { const p = trackPoint(s, 7.0); return [p.x, p.h + hh, p.z, 0, j]; }), new THREE.MeshStandardMaterial({ color: 0xc9ced8, metalness: 0.8, roughness: 0.3, side: THREE.DoubleSide }));
@@ -1051,7 +1059,7 @@ const listeners = new Set();
 function emit() { listeners.forEach(f => f()); }
 function startRun(kind, opts = {}) {
   audio(); RHO = airDensity();
-  const run = kind === 'f200' ? makeF200(opts) : kind === 'ts' ? makeTS(opts) : makeKeirin(opts);
+  const run = kind === 'f200' || kind === 'f100' ? makeF200(Object.assign({}, opts, { zone: kind })) : kind === 'ts' ? makeTS(opts) : makeKeirin(opts);
   Object.assign(RUN, { cur: run, samples: [], team: run.team ? run.team.map(() => []) : null, startMs: Date.now(), peak: 0, p3: [], result: null, acc: 0, nextRec: 0, label: opts.label || run.title });
   RUN.bot = opts.bot != null ? opts.bot : (RUN.autoRider && !bleLive());
   emit();
@@ -1118,7 +1126,7 @@ function Connection({ bump }) {
 
 function Presets() {
   return html`<div class="card"><h3>Demo presets</h3><div class="row-btns">
-    <button class="btn alt" onClick=${() => { const pl = planF200(); startRun('f200', { bot: true, botPMax: pMaxFor(10.6, pl.dive, pl.W), label: 'Demo · 10.6 s flying 200' }); }}>Simulate 10.6 s F200 effort</button>
+    <button class="btn alt" onClick=${() => { const pl = planF200('f200'); startRun('f200', { bot: true, botPMax: pMaxFor(10.6, pl.dive, pl.W), label: 'Demo · 10.6 s flying 200' }); }}>Simulate 10.6 s F200 effort</button>
     <button class="btn alt" onClick=${() => startRun('ts', { bot: true, role: 'P2', label: 'Demo · man 2 team sprint' })}>Simulate man 2 team sprint</button>
     <button class="btn alt" onClick=${() => startRun('keirin', { bot: true, final3: true, label: 'Demo · keirin final 3 laps' })}>Simulate keirin final 3 laps</button>
   </div><div class="note">Keyboard: W/S ±25 W, ↑/↓ ±100 W (switches the demo rider off) · V changes the view · Esc ends the ride.</div></div>`;
@@ -1130,22 +1138,23 @@ function GhostPick({ ev, options }) {
   return html`<div class="ghosts">${options.map(o => html`<label class="chk" key=${o.id}><input type="checkbox" checked=${sel.includes(o.id)} onChange=${() => toggle(o.id)}/> ${o.label}</label>`)}</div>`;
 }
 
-function F200Card({ ver, bump }) {
-  const plan = useMemo(() => planF200(), [ver]);
-  const saved = GhostStore.forEvent('f200'); const best = GhostStore.best('f200');
+function F200Card({ ver, bump, k = 'f200' }) {
+  const Z = k === 'f100' ? 100 : 200, C = S[k];
+  const plan = useMemo(() => planF200(k), [ver]);
+  const saved = GhostStore.forEvent(k); const best = GhostStore.best(k);
   const [csv, setCsv] = useState(''); const [hz, setHz] = useState(1); const [gname, setGname] = useState('Watt profile');
-  return html`<div class="card ev"><h2>Flying 200</h2>
-    <p>2.5-lap wind-up and a 200 m timed zone. The app climbs you to the balustrade, picks the dive point for your gear and profile, dives you into the sprinter's lane, and handles standing and sitting.</p>
-    <div class="grid2"><${Num} path="f200.target" label="Target (s)" step="0.01" onChange=${bump}/><${Num} path="f200.pb" label="PB (s)" step="0.01" onChange=${bump}/></div>
-    <div class="plan"><div><span>Your profile predicts</span><b>${fmt(plan.pred, 2)} s</b></div><div><span>Dive at</span><b>${Math.round(plan.dive)} m · ${locName(TR.line200 - plan.dive)}</b></div><div><span>Rail / line speed</span><b>${fmt(plan.vr * 3.6, 1)} / ${fmt(plan.ve * 3.6, 1)} km/h</b></div><div><span>Hold for ${fmt(S.f200.target, 2)}</span><b>${Math.round(plan.holdP)} W</b></div></div>
-    <h4>Ghosts</h4><p class="note">Ghosts ride with you through the wind-up and start their own clock the moment you dive, so the gap you see is the 200 itself. Each one crosses the line in exactly its time.</p>
-    <${GhostPick} ev="f200" options=${[{ id: 'target', label: 'Target ' + fmt(S.f200.target, 2) }, { id: 'pbtime', label: 'Your PB ' + fmt(S.f200.pb, 2) }].concat(F200_LEVELS.map(L => ({ id: L.id, label: fmt(L.t, 2) + ' · ' + L.label })), [{ id: 'pb', label: 'Best saved ride' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]).concat(saved.filter(g => g !== best).map(g => ({ id: g.id, label: g.name + (g.watts ? ' · watt profile' : '') })))}/>
+  return html`<div class="card ev"><h2>Flying ${Z}</h2>
+    <p>2.5-lap wind-up and a ${Z} m timed zone${Z === 100 ? ' ending at the finish line: a later, shorter dive and pure top speed' : ''}. The app climbs you to the balustrade, picks the dive point for your gear and profile, dives you into the sprinter's lane, and handles standing and sitting.</p>
+    <div class="grid2"><${Num} path=${k + '.target'} label="Target (s)" step="0.01" onChange=${bump}/><${Num} path=${k + '.pb'} label="PB (s)" step="0.01" onChange=${bump}/></div>
+    <div class="plan"><div><span>Your profile predicts</span><b>${fmt(plan.pred, 2)} s</b></div><div><span>Dive at</span><b>${Math.round(plan.dive)} m · ${locName(mod(TR.finish - Z, TR.L) - plan.dive)}</b></div><div><span>Rail / line speed</span><b>${fmt(plan.vr * 3.6, 1)} / ${fmt(plan.ve * 3.6, 1)} km/h</b></div><div><span>Hold for ${fmt(C.target, 2)}</span><b>${Math.round(plan.holdP)} W</b></div></div>
+    <h4>Ghosts</h4><p class="note">Ghosts ride with you through the wind-up and start their own clock the moment you dive, so the gap you see is the ${Z} itself. Each one crosses the line in exactly its time.</p>
+    <${GhostPick} ev=${k} options=${[{ id: 'target', label: 'Target ' + fmt(C.target, 2) }, { id: 'pbtime', label: 'Your PB ' + fmt(C.pb, 2) }].concat(F200_LEVELS.map(L => ({ id: L.id, label: (Z === 100 ? L.label + ' (' + fmt(L.t, 2) + ' F200 pace)' : fmt(L.t, 2) + ' · ' + L.label) })), [{ id: 'pb', label: 'Best saved ride' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]).concat(saved.filter(g => g !== best).map(g => ({ id: g.id, label: g.name + (g.watts ? ' · watt profile' : '') })))}/>
     <details><summary>Add a custom watt-profile ghost</summary>
       <textarea rows="4" placeholder="Paste watts, one number per line or comma-separated (from the push-off to the finish)" value=${csv} onInput=${e => setCsv(e.target.value)}></textarea>
       <div class="grid2"><label class="f"><span>Samples per second</span><input type="number" value=${hz} onInput=${e => setHz(+e.target.value || 1)}/></label><label class="f"><span>Name</span><input value=${gname} onInput=${e => setGname(e.target.value)}/></label></div>
-      <button class="btn alt" onClick=${() => { const w = csv.split(/[\s,;]+/).map(Number).filter(x => isFinite(x) && x >= 0); if (w.length < 5) return; GhostStore.add({ id: 'w' + Date.now(), name: gname, event: 'f200', watts: w, hz, date: new Date().toISOString() }); const s = S.ghostSel.f200; s.push(GhostStore.all()[0].id); saveSettings(); setCsv(''); bump(); }}>Save watt ghost</button>
+      <button class="btn alt" onClick=${() => { const w = csv.split(/[\s,;]+/).map(Number).filter(x => isFinite(x) && x >= 0); if (w.length < 5) return; GhostStore.add({ id: 'w' + Date.now(), name: gname, event: k, watts: w, hz, date: new Date().toISOString() }); const s = S.ghostSel[k] || (S.ghostSel[k] = []); s.push(GhostStore.all()[0].id); saveSettings(); setCsv(''); bump(); }}>Save watt ghost</button>
     </details>
-    <button class="btn" onClick=${() => startRun('f200')}>Ride flying 200</button></div>`;
+    <button class="btn" onClick=${() => startRun(k)}>Ride flying ${Z}</button></div>`;
 }
 
 function TSCard({ ver, bump }) {
@@ -1246,9 +1255,9 @@ function Results({ onClose }) {
   const segS = s.filter(q => q.dist >= from - 1 && q.dist <= (to === Infinity ? 1e9 : to + 1));
   const MM = [1, 5, 10, 15, 20, 30].map(k => [k, mmp(segS.length ? segS : s, k)]);
   const ps = postureSplit(segS.length ? segS : s);
-  const half = splitTable(s, 125, r.event === 'f200' ? s[0] ? s[0].dist : 0 : from, to), full = splitTable(s, 250, r.event === 'f200' ? s[0] ? s[0].dist : 0 : from, to);
+  const half = splitTable(s, 125, /^f[12]00$/.test(r.event) ? s[0] ? s[0].dist : 0 : from, to), full = splitTable(s, 250, /^f[12]00$/.test(r.event) ? s[0] ? s[0].dist : 0 : from, to);
   let head = '', sub = '';
-  if (r.event === 'f200') { head = fmt(r.time, 3); sub = `${(r.time - S.f200.target >= 0 ? '+' : '') + fmt(r.time - S.f200.target, 3)} vs target · ${(r.time - S.f200.pb >= 0 ? '+' : '') + fmt(r.time - S.f200.pb, 3)} vs PB · splits ${fmt(r.splits[0], 2)} / ${fmt(r.splits[1] - r.splits[0], 2)} · line speed ${fmt(r.vEntry * 3.6, 1)} km/h`; }
+  if (/^f[12]00$/.test(r.event)) { const C = S[r.event]; head = fmt(r.time, 3); sub = `${(r.time - C.target >= 0 ? '+' : '') + fmt(r.time - C.target, 3)} vs target · ${(r.time - C.pb >= 0 ? '+' : '') + fmt(r.time - C.pb, 3)} vs PB · splits ${fmt(r.splits[0], 2)} / ${fmt(r.splits[1] - r.splits[0], 2)} · line speed ${fmt(r.vEntry * 3.6, 1)} km/h`; }
   if (r.event === 'ts') { const laps = r.laps.map((t, i) => t - (i ? r.laps[i - 1] : 0)); head = fmt(r.time, 3); sub = 'Team time · laps ' + laps.map((x, i) => TS_POS[i] + (i === r.myIdx ? ' (you) ' : ' ') + fmt(x, 3)).join(' · ') + (r.squadLaps ? ' · squad ' + r.squadLaps.map(x => fmt(x, 2)).join(' / ') : ''); }
   if (r.event === 'keirin') { head = r.dq ? 'DQ' : 'P' + r.place; sub = (r.dq ? r.dq + ' · ' : '') + 'Finish ' + fmt(r.time, 3) + ' · ' + r.order.map((o, i) => (i + 1) + '. ' + o.name + ' ' + fmt(o.t, 2)).join(' · '); }
   const base = (r.label || r.title).replace(/[^\w]+/g, '_') + '_' + new Date(r.startMs).toISOString().slice(0, 16).replace(/[:T]/g, '-');
@@ -1280,9 +1289,9 @@ function App() {
   const riding = !!RUN.cur;
   return html`<div>
     ${riding ? html`<${HUD}/>` : html`<div class="home"><div class="wrap">
-      <div class="brand"><h1>BLACK<span></span>LINE</h1><p>Velodrome sprint lab: flying 200, team sprint and keirin on a UCI 250 m track (R 23.5 m, ${TRACK_CFG.bendBankDeg}° bends, ${TRACK_CFG.straightBankDeg}° straights). Physics run at 60 Hz with banking energy exchange, centre-of-mass path, posture CdA and drafting.</p><button class="btn alt" onClick=${() => setDrawer(true)}>Settings & ghosts</button></div>
+      <div class="brand"><h1>FACTORS<span></span>SIMS</h1><p>Velodrome sprint lab: flying 200, flying 100, team sprint and keirin on a UCI 250 m track (R 23.5 m, ${TRACK_CFG.bendBankDeg}° bends, ${TRACK_CFG.straightBankDeg}° straights). Physics run at 60 Hz with banking energy exchange, centre-of-mass path, posture CdA and drafting.</p><button class="btn alt" onClick=${() => setDrawer(true)}>Settings & ghosts</button></div>
       <${Connection} bump=${bump}/><${Presets}/>
-      <div class="cards"><${F200Card} ver=${ver} bump=${bump}/><${TSCard} ver=${ver} bump=${bump}/><${KeirinCard} bump=${bump}/></div>
+      <div class="cards"><${F200Card} ver=${ver} bump=${bump}/><${F200Card} k="f100" ver=${ver} bump=${bump}/><${TSCard} ver=${ver} bump=${bump}/><${KeirinCard} bump=${bump}/></div>
     </div></div>`}
     <${SettingsDrawer} open=${drawer && !riding} close=${() => setDrawer(false)} bump=${bump}/>
     ${RUN.result ? html`<${Results} onClose=${() => { stopRun(); }}/>` : null}

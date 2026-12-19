@@ -288,12 +288,12 @@ const BLE = { dev: null, power: 0, cad: null, tPow: 0, tCps: 0, crank: null, cp:
 const SVC = { CPS: 0x1818, CPM: 0x2a63, FTMS: 0x1826, IBD: 0x2ad2, FCP: 0x2ad9 };
 function bleNotify() { window.dispatchEvent(new Event('ble')); }
 async function bleConnect() {
-  audio();
-  if (navigator.bluetooth && navigator.bluetooth.getAvailability) { try { if (!(await navigator.bluetooth.getAvailability())) { BLE.status = 'Bluetooth is off or missing on this computer. Turn it on and try again.'; bleNotify(); return; } } catch (e) {} }
   if (!navigator.bluetooth) { BLE.status = 'This browser has no Web Bluetooth. Use Chrome or Edge on a laptop, from a local file or https.'; bleNotify(); return; }
   try {
-    BLE.status = 'Searching…'; bleNotify();
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC.FTMS] }, { services: [SVC.CPS] }, { namePrefix: 'KICKR' }, { namePrefix: 'Wahoo' }, { namePrefix: 'Wattbike' }, { namePrefix: 'Atom' }], optionalServices: [SVC.FTMS, SVC.CPS] });
+    const pick = navigator.bluetooth.requestDevice({ filters: [{ services: [SVC.FTMS] }, { services: [SVC.CPS] }, { namePrefix: 'KICKR' }, { namePrefix: 'Wahoo' }, { namePrefix: 'Wattbike' }, { namePrefix: 'Atom' }], optionalServices: [SVC.FTMS, SVC.CPS] });
+    BLE.status = 'Pick your trainer in the Chrome pop-up…'; bleNotify();
+    const dev = await pick; audio();
+    BLE.status = 'Connecting to ' + (dev.name || 'trainer') + '…'; bleNotify();
     BLE.dev = dev; BLE.name = dev.name || 'Trainer'; dev.addEventListener('gattserverdisconnected', () => { BLE.status = 'Disconnected'; BLE.ftms = false; bleNotify(); });
     const srv = await dev.gatt.connect();
     try { const cs = await srv.getPrimaryService(SVC.CPS); const ch = await cs.getCharacteristic(SVC.CPM); await ch.startNotifications(); ch.addEventListener('characteristicvaluechanged', e => onCPM(e.target.value)); } catch (e) {}
@@ -306,7 +306,9 @@ async function bleConnect() {
     const m = String(e && e.message || e);
     BLE.status = /permissions policy|disallowed|SecurityError|not allowed in this context/i.test(m + (e && e.name)) && window.top !== window
       ? 'Bluetooth is blocked inside this preview. Open the Black Line website (or the downloaded file) directly in Chrome and connect there.'
-      : /cancel/i.test(m) ? 'Search cancelled. Make sure the trainer is awake (spin the pedals) and not connected to another app.' : 'Not connected: ' + m;
+      : /cancel/i.test(m) ? 'No device picked. Spin the pedals to wake the trainer, close Zwift / the Wahoo app, then press Connect again.'
+      : /globally disabled|adapter not available|bluetooth.*(off|unavailable)/i.test(m) ? 'Chrome can\'t reach Bluetooth. Turn Bluetooth on (on a Mac also allow Chrome under System Settings → Privacy & Security → Bluetooth) and try again.'
+      : 'Not connected: ' + m;
     bleNotify(); }
 }
 function cpWrite(bytes) { if (!BLE.cp) return Promise.resolve(); BLE.q = BLE.q.then(() => BLE.cp.writeValueWithResponse ? BLE.cp.writeValueWithResponse(new Uint8Array(bytes)) : BLE.cp.writeValue(new Uint8Array(bytes))).catch(() => {}); return BLE.q; }
@@ -839,7 +841,7 @@ const Render = (() => {
    05b · FIRST-PERSON 3D VIEW (Three.js) — camera bolted to your chest,
    Blender rider + track bike, same track geometry and physics as the 2.5D views.
    ===================================================================== */
-const FP = (() => {
+const FP = window.THREE ? (() => {
   const cvs = document.getElementById('gl');
   let R3 = null, scene = null, cam = null, sun = null, built = false, meModel = null, runRef = null;
   const models = new Map();
@@ -1036,7 +1038,7 @@ function buildMoto(){
     R3.render(scene, cam); return true;
   }
   return { draw, init, resize, get ready() { return built; }, onAssets };
-})();
+})() : { draw: () => false, init: () => false, resize() {}, ready: false, onAssets() {} };
 
 </script>
 <script>
@@ -1107,7 +1109,7 @@ function Connection({ bump }) {
   const live = bleLive();
   return html`<div class="card conn">
     <button class="btn cy" onClick=${bleConnect}>Connect trainer / power meter</button>
-    <div><span class=${'dot ' + (live ? 'ok' : '')}></span>${live ? BLE.status : (BLE.dev ? BLE.status : 'No trainer · keyboard / watt-slider mode')}</div>
+    <div><span class=${'dot ' + (live ? 'ok' : '')}></span>${BLE.status && BLE.status !== 'No device' ? BLE.status : 'No trainer · keyboard / watt-slider mode'}</div>
     <div class="live">${live ? Math.round(BLE.power) + ' W · ' + (BLE.cad != null ? Math.round(BLE.cad) : '–') + ' rpm' : '– W'}</div>
     <${Check} checked=${RUN.autoRider} onChange=${v => { RUN.autoRider = v; bump(); }}>Demo rider pedals for me (otherwise W/S or arrow keys set watts)</${Check}>
     <div class="note">Cycling Power (0x1818) and FTMS (0x1826) devices. Values are used raw at the sensor's own rate. Chrome or Edge only (Safari has no Web Bluetooth). Close Zwift and the Wahoo app first.</div>

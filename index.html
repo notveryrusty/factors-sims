@@ -44,7 +44,7 @@ textarea{width:100%;background:#0f141d;border:1px solid var(--line);border-radiu
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#555;margin-right:6px}.dot.ok{background:var(--green)}
 .live{font:700 24px "Barlow Condensed",sans-serif}
 details summary{cursor:pointer;color:var(--cyan);margin:6px 0}
-.picker{margin:14px 0}.tabs{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.seg.big button{font-size:22px;padding:8px 22px;min-height:48px}.seg.sex button.on{background:linear-gradient(90deg,#ff3d9a,#a66bff);color:#fff;border-color:transparent}.seg.evs{margin-bottom:12px}.seg.evs button{font-size:18px;padding:8px 16px}.cards.one{grid-template-columns:minmax(0,760px)}.card.demo summary{font-weight:700;font-size:17px}.card.demo{margin-top:14px}
+.picker{margin:14px 0}.tabs{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.seg.big button{font-size:22px;padding:8px 22px;min-height:48px}.seg.sex button.on{background:linear-gradient(90deg,#ff3d9a,#a66bff);color:#fff;border-color:transparent}.seg.evs{margin-bottom:12px}.seg.evs button{font-size:18px;padding:8px 16px}.cards.one{grid-template-columns:minmax(0,760px)}.card.demo summary{font-weight:700;font-size:17px}.card.demo{margin-top:14px}.card.profile{padding:0;overflow:hidden}.phead{display:flex;gap:14px;align-items:center;padding:12px 16px;cursor:pointer;flex-wrap:wrap}.phead b{font-size:17px}.phead span{color:var(--mut,#b9a9cf);font-size:13px;flex:1}.phead em{font-style:normal;color:var(--cyan);font-weight:700}.pbody{padding:0 16px 16px}.looks{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;align-items:center}.looks>span{font-size:13px;color:#b9a9cf}button.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);margin:0 6px 4px 0;cursor:pointer;padding:0}button.sw.on{border:3px solid #fff;box-shadow:0 0 0 2px #ff3d9a}.btn.big{font-size:17px;padding:12px 20px}.modal.top{z-index:60}.mcard.small{max-width:520px}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);overflow:auto;background:#0f141d;border-left:1px solid var(--line);padding:18px;z-index:20}
 .dhead{display:flex;justify-content:space-between;align-items:center}
 /* HUD */
@@ -81,7 +81,7 @@ details summary{cursor:pointer;color:var(--cyan);margin:6px 0}
 </style>
 <script>
 /* self-update: if the server has a newer build than this cached copy, reload with a cache-buster */
-window.BUILD_ID='20261219192807';
+window.BUILD_ID='20261219211041';
 (function(){ if(!/^https?:/.test(location.protocol)) return;
   fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/BUILD_ID='([^']+)'/);
     if(m&&m[1]!==window.BUILD_ID&&!sessionStorage.getItem('reloaded-'+m[1])){sessionStorage.setItem('reloaded-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);}}).catch(()=>{});})();
@@ -126,7 +126,7 @@ const PHYS = {
 const DEFAULTS = {
   rider: {
     massKg: 88.5, bikeKg: 8.0,
-    cdaSeated: 0.19, cdaStanding: 0.26,
+    cdaSeated: 0.19, cdaStanding: 0.26, cdaAero: 0.17,   // aero = on extensions (pursuit, kilo)
     crr: 0.0018, lossPct: 2.5,
     comHeight: 1.0,          // centre of mass height when leaned, m
     torqueNm: 450,           // peak crank torque (limits launch force)
@@ -137,6 +137,7 @@ const DEFAULTS = {
   env: { tempC: 22, hPa: 1013, rh: 50 },
   f200: { target: 10.50, pb: 10.71, windupLaps: 2.5 },
   f100: { target: 5.10, pb: 5.30, windupLaps: 2.5 },
+  f250: { target: 12.80, pb: 13.20, windupLaps: 2.5 },
   ts: {
     role: 'P1', sitCad: 140,
     team: { P1: { inch: 94, lap: 18.9 }, P2: { inch: 106, lap: 14.0 }, P3: { inch: 112, lap: 14.5 } },
@@ -145,8 +146,13 @@ const DEFAULTS = {
   keirin: { level: 'national', userJump: 250 },
   ip: { level: 'national', target: 270 },
   pr: { level: 'national', dist: '10', field: 11 },
+  scr: { level: 'national', dist: 'full', field: 13 },
+  elim: { level: 'national', field: 13 },
+  kilo: { level: 'national', dist: 0, target: 0, aero: true },
+  train: { lane: 0.15, ssDist: 250 },
+  look: { kit: 0, skin: 1, hair: 0, body: 'M', name: 'You' },
   sex: 'M',
-  ghostSel: { f200: ['target', 'pbtime', 'intl'], f100: ['target', 'pbtime', 'intl'], ip: ['schedule'], ts: ['bench'], keirin: [] },
+  ghostSel: { f200: ['target', 'pbtime', 'intl'], f100: ['target', 'pbtime', 'intl'], f250: ['target', 'pbtime'], ip: ['schedule'], kilo: ['target', 'national'], ts: ['bench'], keirin: [] },
   trainer: { control: true },
   ui: { view: 'fp', voice: true, tab: 'sprint', sprintEv: 'f200', endEv: 'ip' }
 };
@@ -222,6 +228,19 @@ const F200_LEVELS_BY = {
       { id: 'nat', t: 11.45, label: 'National' }, { id: 'prov', t: 12.10, label: 'Provincial' }, { id: 'club', t: 12.80, label: 'Club' }]
 };
 
+/* kits, skin tones and hair: every AI rider gets its own look; yours comes from your rider profile */
+const KITS=[{n:'Factors pink',main:0xff3d9a,acc:0x7c3aed,helm:0xffffff},{n:'Crimson',main:0xb3121b,acc:0xffffff,helm:0xb3121b},{n:'Royal blue',main:0x1d4fc0,acc:0xffffff,helm:0x1d4fc0},
+  {n:'Black and gold',main:0x141414,acc:0xd4a017,helm:0x141414},{n:'Emerald',main:0x0a7d5a,acc:0xf2c14e,helm:0xffffff},{n:'Orange',main:0xff7a1a,acc:0x141414,helm:0xff7a1a},
+  {n:'Sky',main:0x4fb3ff,acc:0x0b2a5a,helm:0xffffff},{n:'White and red',main:0xf2f2f2,acc:0xd21f28,helm:0xd21f28},{n:'Purple',main:0x6b2bd9,acc:0xffc93c,helm:0x6b2bd9},
+  {n:'Teal',main:0x10b5a8,acc:0x0f1a2b,helm:0x0f1a2b},{n:'Yellow',main:0xf5d90a,acc:0x141414,helm:0x141414},{n:'Navy and red',main:0x0f1f4a,acc:0xd21f28,helm:0xffffff}];
+const SKINS=[0xf3d2b5,0xe5b58f,0xc98d63,0xa86f48,0x7f4f32,0x5b3824];
+const HAIRS=[0x2a1a10,0x5a3a1e,0xb08850,0xe6c27a,0x111111,0x8a2c1c];
+function lookFor(r,isMe){
+  if(isMe){const L=S.look||{};return{kit:KITS[(L.kit??0)%KITS.length],skin:SKINS[(L.skin??1)%SKINS.length],hair:HAIRS[(L.hair??0)%HAIRS.length],female:L.body==='F'}}
+  if(!r._look){let h=0;for(const ch of String(r.name||'')+(r.slot??'')+(r.color||''))h=(h*31+ch.charCodeAt(0))>>>0;h=(h^(Math.random()*1e9>>>0))>>>0;
+    r._look={kit:KITS[h%KITS.length],skin:SKINS[(h>>>4)%SKINS.length],hair:HAIRS[(h>>>8)%HAIRS.length],female:r.female??(SEXN()==='F')}}
+  return r._look}
+
 </script>
 <script>
 /* =====================================================================
@@ -265,7 +284,7 @@ function newRider(o = {}) {
   const r = S.rider, ratio = o.ratio || myRatio();
   return Object.assign({
     s0: 0, dist: 0, y: 0.15, yT: 0.15, lat: 1.2, v: 0,
-    mass: r.massKg + r.bikeKg, cdaSeat: r.cdaSeated, cdaStand: r.cdaStanding, cda: r.cdaSeated,
+    mass: r.massKg + r.bikeKg, cdaSeat: r.cdaSeated, cdaStand: r.cdaStanding, cdaAero: r.cdaAero || r.cdaSeated * 0.9, cda: r.cdaSeated,
     crr: r.crr, loss: r.lossPct, comH: r.comHeight, torque: r.torqueNm, circ: r.circ, ratio,
     pMax: r.pMax, cOpt: r.cOpt, fatTau: r.fatTau, fatFloor: r.fatFloor,
     posture: 'seated', draftF: 1, gravW: 0, dragW: 0, lean: 0
@@ -276,7 +295,7 @@ const cadOf = r => r.v / (r.ratio * r.circ) * 60;
 function physStep(r, P, dt) {
   const g = PHYS.g, s = posOf(r), b0 = bank(s), h0 = heightAt(r.y, b0);
   r.y += clamp(r.yT - r.y, -r.lat * dt, r.lat * dt);
-  const cdaT = r.posture === 'standing' ? r.cdaStand : r.cdaSeat;
+  const cdaT = r.posture === 'standing' ? r.cdaStand : r.posture === 'aero' ? (r.cdaAero || r.cdaSeat * 0.9) : r.cdaSeat;
   r.cda += (cdaT - r.cda) * (1 - Math.exp(-dt / 0.35));               // smooth posture change
   const m = r.mass, me = m + PHYS.rotKg, v = r.v;
   let vc = v, rad = Infinity, rcom = Infinity;
@@ -488,7 +507,7 @@ function ghostTimeAt(traj, d) { if (!traj.length) return null; for (let i = 1; i
 
 /* =========================== FLYING 200 / FLYING 100 =========================== */
 let FK = 'f200', FZ = 200;                                   // which flying effort the planners are working on
-function setZone(k) { FK = k; FZ = k === 'f100' ? 100 : 200; }
+function setZone(k) { FK = k; FZ = k === 'f100' ? 100 : k === 'f250' ? 250 : 200; }
 const zStart = () => mod(TR.finish - FZ, TR.L);
 function f200Lane(rem, W, dive) {
   const top = dive + 110;
@@ -552,7 +571,7 @@ function buildF200Ghosts(plan) {
   const cols = ['#4fd1ff', '#ffc93c', '#a78bfa', '#4ade80', '#f472b6', '#fb923c'];
   const ref = simF200({ dive: plan.dive, W, record: true });
   // flying 100 levels are the same riders: their F200 pace converted through your own 100/200 profile
-  let lvT = t => t; if (FK === 'f100') { const p2 = planF200('f200'); setZone('f100'); lvT = t => t * plan.pred / p2.pred; }
+  let lvT = t => t; if (FK !== 'f200') { const kk = FK, p2 = planF200('f200'); setZone(kk); lvT = t => t * plan.pred / p2.pred; }
   const add = (name, rel, time) => { if (rel.length > 2) out.push(makeGhost(name, cols[out.length % cols.length], rel, s0, { time, rel: true, syncD: rel[0][1] })); };
   if (sel.includes('target')) add('Target ' + fmt(C.target, 2), scaledGhost(ref, W, dD, C.target), C.target);
   if (sel.includes('pbtime')) add('PB ' + fmt(C.pb, 2), scaledGhost(ref, W, dD, C.pb), C.pb);
@@ -574,7 +593,7 @@ function syncF200Ghosts(run) {
 }
 function makeF200(opts = {}) {
   RHO = airDensity();
-  const key = opts.zone || 'f200', plan = planF200(key), Z = plan.Z, C = S[key], W = plan.W, zs = mod(TR.finish - Z, TR.L), s0 = mod(zs - W, TR.L), title = 'Flying ' + Z;
+  const key = opts.zone || 'f200', plan = planF200(key), Z = plan.Z, C = S[key], W = plan.W, zs = mod(TR.finish - Z, TR.L), s0 = mod(zs - W, TR.L), title = Z === 250 ? 'Flying lap (250 m)' : 'Flying ' + Z;
   const me = newRider({ s0, y: 0.8, yT: 0.8, v: 5, lat: 3.5 });
   if (opts.botPMax) me.pMax = opts.botPMax;
   const run = { kind: key, title, t: 0, phase: 'roll', me, riders: [me], ghosts: buildF200Ghosts(plan), plan, W, flags: {}, splits: [], tsStart: null, cue: null, lapLen: TR.L, totalDist: W + Z };
@@ -833,10 +852,10 @@ function gateTick(run, riders, P, goCue) {
 /* =========================== INDIVIDUAL PURSUIT =========================== */
 const IP_DIST = 4000;
 const ipProfile = (P, t) => P * (1 + 1.3 * Math.exp(-Math.max(0, t) / 3.2));      // big start, then settle onto the schedule
-function ipBody(sex) { return sex === 'F' ? { cdaSeat: 0.165, cdaStand: 0.24, cda: 0.165, mass: 63 + 7.5, ratio: 116 / 27 } : { cdaSeat: 0.185, cdaStand: 0.26, cda: 0.185, mass: 76 + 7.5, ratio: 126 / 27 }; }
+function ipBody(sex) { return sex === 'F' ? { cdaSeat: 0.19, cdaAero: 0.165, cdaStand: 0.24, cda: 0.19, mass: 63 + 7.5, ratio: 116 / 27 } : { cdaSeat: 0.21, cdaAero: 0.185, cdaStand: 0.26, cda: 0.21, mass: 76 + 7.5, ratio: 126 / 27 }; }
 function simIP(P, over, record = false) {
   const r = newRider(Object.assign({ s0: TR.pursuitH, y: 0.2, yT: 0.2, posture: 'standing' }, over)); let t = 0, next = 0; const traj = [];
-  while (r.dist < IP_DIST && t < 600) { r.posture = t < 5 ? 'standing' : 'seated'; if (record && t >= next) { traj.push([+t.toFixed(2), +r.dist.toFixed(2), 0.2, +r.v.toFixed(3)]); next += 0.5; } physStep(r, ipProfile(P, t), 1 / 20); t += 1 / 20; }
+  while (r.dist < IP_DIST && t < 600) { r.posture = t < 5 ? 'standing' : 'aero'; if (record && t >= next) { traj.push([+t.toFixed(2), +r.dist.toFixed(2), 0.2, +r.v.toFixed(3)]); next += 0.5; } physStep(r, ipProfile(P, t), 1 / 20); t += 1 / 20; }
   if (record) traj.push([+t.toFixed(2), +r.dist.toFixed(2), 0.2, +r.v.toFixed(3)]);
   return record ? { t, traj } : t;
 }
@@ -859,12 +878,12 @@ function makeIP(opts = {}) {
   run.botPower = () => run.phase === 'gate' ? 30 : me.finished ? 120 : ipProfile(demoP, run.t);
   const crossT = (r, d) => run.t - (r.dist - d) / Math.max(r.v, 1);
   run.update = (dt, P) => {
-    if (run.phase === 'gate') return gateTick(run, riders, P, () => setCue(run, 'GO', 'Out of the saddle for the first few seconds, then settle on the black line.', '#ff3d9a', 2.2, false));
+    if (run.phase === 'gate') return gateTick(run, riders, P, () => setCue(run, 'GO', 'Out of the saddle for the first few seconds, then down on the extensions and settle on the black line.', '#ff3d9a', 2.2, false));
     for (const r of riders) {
       const other = riders.find(o => o !== r), behindGap = other ? wrapD(absPos(other) - absPos(r)) : 99;
       r.yT = r.finished ? 2.6 : (other && behindGap > 0 && behindGap < 14 ? 1.25 : 0.2);              // pass on the outside when you're catching
-      if (r === me) { r.posture = run.t < 5 && !r.finished ? 'standing' : 'seated'; physStep(r, P, dt); }
-      else { r.posture = run.t < 5 ? 'standing' : 'seated'; physStep(r, r.finished ? 100 : ipProfile(oppP, run.t), dt); }
+      if (r === me) { r.posture = run.t < 5 && !r.finished ? 'standing' : r.finished ? 'seated' : 'aero'; physStep(r, P, dt); }
+      else { r.posture = run.t < 5 ? 'standing' : r.finished ? 'seated' : 'aero'; physStep(r, r.finished ? 100 : ipProfile(oppP, run.t), dt); }
       const lapsDone = Math.floor(Math.min(r.dist, IP_DIST) / TR.L), arr = r === me ? run.laps : run.oppLaps;
       while (arr.length < lapsDone) { const d = (arr.length + 1) * TR.L; arr.push(crossT(r, d)); if (r === me && arr.length < 16) { const k = arr.length, lt = arr[k - 1] - (k > 1 ? arr[k - 2] : 0); beep(1000, 0.04); if (k % 4 === 0) say(fmt(lt, 1)); } }
       if (!r.finished && r.dist >= IP_DIST) { r.finished = true; r.finishT = crossT(r, IP_DIST); if (r === me) { run.final = r.finishT; beep(1800, 0.35); setCue(run, mss(run.final), opp && opp.finished ? 'Beaten by ' + fmt(run.final - opp.finishT, 2) + ' s' : 'Finished' + (opp ? ' first' : ''), '#fff', 3.5, false); say(mss(run.final)); } }
@@ -889,7 +908,79 @@ function makeIP(opts = {}) {
   return run;
 }
 
-/* =========================== POINTS RACE =========================== */
+/* =========================== KILO / 500 m TT / STANDING-START DRILL =========================== */
+const KILO_T = {
+  M: { 1000: { provincial: 67.0, national: 63.5, international: 60.8, world: 58.8 }, 500: { provincial: 34.6, national: 33.0, international: 31.8, world: 30.7 }, 250: { provincial: 19.6, national: 18.7, international: 18.0, world: 17.4 }, 125: { provincial: 11.6, national: 11.1, international: 10.7, world: 10.4 } },
+  F: { 1000: { provincial: 75.0, national: 71.0, international: 68.0, world: 65.5 }, 500: { provincial: 37.8, national: 35.8, international: 34.4, world: 33.2 }, 250: { provincial: 21.6, national: 20.6, international: 19.8, world: 19.2 }, 125: { provincial: 12.7, national: 12.1, international: 11.7, world: 11.4 } }
+};
+const kiloDist = () => S.kilo.dist || (SEXN() === 'F' ? 500 : 1000);
+const kiloTarget = D => S.kilo.target && S.kilo.dist === D ? S.kilo.target : KILO_T[SEXN()][D][S.kilo.level === 'none' ? 'national' : (S.kilo.level || 'national')];
+function kiloP(r, t) { const x = cadOf(r) / r.cOpt; return r.pMax * Math.max(0.12, 2 * x - x * x) * (0.34 + 0.66 * Math.exp(-Math.max(0, t) / 9)); }
+function simKilo(pMax, D, aero, record = false, over = {}) {
+  const r = newRider(Object.assign({ s0: TR.pursuitH, y: 0.2, yT: 0.2, posture: 'standing', pMax }, over)); let t = 0, next = 0; const traj = [];
+  while (r.dist < D && t < 200) { r.posture = t < 6.5 ? 'standing' : aero ? 'aero' : 'seated'; if (record && t >= next) { traj.push([+t.toFixed(2), +r.dist.toFixed(2), 0.2, +r.v.toFixed(3)]); next += 0.1; } physStep(r, kiloP(r, t), 1 / 30); t += 1 / 30; }
+  if (record) traj.push([+t.toFixed(2), +r.dist.toFixed(2), 0.2, +r.v.toFixed(3)]);
+  return { t, traj };
+}
+const kiloPmaxFor = (T, D, aero) => bisect(pm => simKilo(pm, D, aero).t, 300, 5000, T, false, 26);
+function makeKilo(opts = {}) {
+  RHO = airDensity();
+  const drill = !!opts.drill, D = drill ? (S.train.ssDist || 250) : kiloDist(), aero = drill ? false : S.kilo.aero !== false, sex = SEXN();
+  const title = drill ? 'Standing start · ' + D + ' m' : (D === 1000 ? sexWord() + '\'s kilo' : sexWord() + '\'s ' + D + ' m time trial');
+  const me = newRider({ name: 'You', color: '#ff3d9a', s0: TR.pursuitH, y: 0.2, yT: 0.2, lat: 1.0, posture: 'standing' });
+  const T = drill ? KILO_T[sex][D].national : kiloTarget(D);
+  const demoPmax = kiloPmaxFor(T, D, aero);
+  if (opts.bot) me.pMax = demoPmax;
+  const run = { kind: drill ? 'ss' : 'kilo', title, t: -20, phase: 'gate', me, riders: [me], ghosts: [], flags: {}, splits: [], cue: null, lapLen: TR.L, totalDist: D, props: { gate: true }, D, aero };
+  const sel = drill ? ['target'] : (S.ghostSel.kilo || ['target']), cols = ['#4ade80', '#c08cff', '#ffc93c', '#4fd1ff', '#fb923c'];
+  const addG = (name, t) => { const sim = simKilo(kiloPmaxFor(t, D, aero), D, aero, true); run.ghosts.push(makeGhost(name, cols[run.ghosts.length % cols.length], sim.traj, TR.pursuitH, { time: t })); };
+  if (sel.includes('target')) addG((drill ? 'National ' : 'Target ') + fmt(T, 2), T);
+  if (!drill) for (const L of LEVEL_IDS) if (sel.includes(L)) addG(LEVEL_NAME[L] + ' ' + fmt(KILO_T[sex][D][L], 2), KILO_T[sex][D][L]);
+  setCue(run, 'IN THE GATE', drill ? D + ' m from the gate. Same 20 s clock as a race.' : D + ' m from the gate' + (aero ? ', onto the extensions once you sit.' : '.'), '#ffc93c', 4);
+  run.botPower = () => run.phase === 'gate' ? 30 : me.finished ? 120 : kiloP(me, run.t);
+  const step = D >= 1000 ? 250 : D >= 500 ? 125 : D >= 250 ? 62.5 : 62.5;
+  run.update = (dt, P) => {
+    if (run.phase === 'gate') return gateTick(run, [me], P, () => setCue(run, 'GO', 'Drive the first pedal stroke. Stay up until you\'re spinning.', '#ff3d9a', 2, false));
+    me.posture = me.finished ? 'seated' : run.t < 6.5 || (!RUN.bot && P > 1.6 * steadyPower(me, me.v) + 300) ? 'standing' : aero ? 'aero' : 'seated';
+    physStep(me, P, dt);
+    while (run.splits.length < Math.floor(Math.min(me.dist, D) / step)) { const d = (run.splits.length + 1) * step; run.splits.push(run.t - (me.dist - d) / Math.max(me.v, 1)); beep(1000, 0.04); }
+    if (!me.finished && me.dist >= D) { me.finished = true; run.final = run.t - (me.dist - D) / Math.max(me.v, 1); beep(1800, 0.35); setCue(run, fmt(run.final, 3), run.ghosts[0] ? (run.final <= run.ghosts[0].time ? 'Under ' : 'Over ') + run.ghosts[0].name : '', '#fff', 3.5, false); say(fmt(run.final, 2)); run.phase = 'done'; run.doneT = run.t; }
+    if (run.phase === 'done' && run.t - run.doneT > 2.5) run.done = true;
+    for (const g of run.ghosts) playGhost(g, run.t);
+  };
+  run.hud = () => {
+    const g = run.ghosts[0]; let delta = null; if (g && run.phase !== 'gate') { const tg = ghostTimeAt(g.traj, Math.min(me.dist, D)); if (tg != null) delta = (run.final ?? run.t) - tg; }
+    return { clock: run.phase === 'gate' ? null : (run.final ?? run.t), startClock: run.phase === 'gate' ? run.clock : null, main: run.phase === 'gate' ? 'START CLOCK' : fmt(run.final ?? run.t, 3),
+      sub: run.phase === 'race' ? (me.posture === 'standing' ? 'Out of the saddle' : aero ? 'On the extensions' : 'Seated') : '', lap: Math.min(Math.ceil(D / TR.L), Math.floor(me.dist / TR.L) + 1) + ' / ' + Math.ceil(D / TR.L), remaining: Math.max(0, D - me.dist), delta, deltaName: g ? g.name : null,
+      plan: [['Distance', D + ' m'], ['Target', fmt(T, 2) + ' s'], ['Demo peak power', Math.round(demoPmax) + ' W']],
+      splits: run.splits.slice(-4).map((t, i, a) => { const k = run.splits.length - a.length + i; return [Math.round((k + 1) * step) + ' m', t, g ? ghostTimeAt(g.traj, (k + 1) * step) : null]; }) };
+  };
+  run.result = () => ({ event: run.kind, title, time: run.final, splits: run.splits.map((t, i) => [Math.round((i + 1) * step) + ' m', t]), measureFrom: 0, measureTo: D });
+  return run;
+}
+
+/* =========================== FREE RIDE ("take a lap") =========================== */
+function makeFree(opts = {}) {
+  RHO = airDensity();
+  const me = newRider({ name: 'You', color: '#ff3d9a', s0: TR.finish, y: S.train.lane, yT: S.train.lane, lat: 1.0, v: 25 / 3.6 });
+  const run = { kind: 'free', title: 'Free ride · take a lap', t: 0, phase: 'race', me, riders: [me], ghosts: [], flags: {}, laps: [], cue: null, lapLen: TR.L, totalDist: 0, endless: true };
+  setCue(run, 'FREE RIDE', 'Ride as long as you like. Every lap is timed from the finish line. Esc ends the session.', '#c08cff', 4);
+  run.botPower = () => { const k = Math.floor(run.t / 40) % 3; return k === 2 ? 1100 : 260; };
+  let lastCross = 0;
+  run.update = (dt, P) => {
+    me.yT = S.train.lane; me.posture = P > 900 ? 'standing' : 'seated'; physStep(me, P, dt);
+    const n = Math.floor(me.dist / TR.L); while (run.laps.length < n) { const tc = run.t - (me.dist - (run.laps.length + 1) * TR.L) / Math.max(me.v, 1), lt = tc - lastCross; lastCross = tc; run.laps.push(lt); beep(1000, 0.05); if (lt === Math.min(...run.laps)) setCue(run, fmt(lt, 2), 'Best lap', '#4ade80', 1.6); }
+    if (run.stopReq) run.done = true;
+  };
+  run.hud = () => { const best = run.laps.length ? Math.min(...run.laps) : null;
+    return { clock: run.t, main: mss(run.t).replace(/\.\d+$/, ''), sub: best ? 'Best lap ' + fmt(best, 2) + ' s · ' + fmt(TR.L / best * 3.6, 1) + ' km/h' : 'First lap from the finish line', lap: String(run.laps.length + 1), remaining: null, delta: null,
+      plan: [['Lane', S.train.lane < 0.5 ? 'Black line' : S.train.lane < 1.5 ? 'Sprinter\'s lane' : S.train.lane < 3 ? 'Above the blue' : 'At the rail'], ['Laps', String(run.laps.length)], ['Distance', fmt(me.dist / 1000, 2) + ' km']],
+      splits: run.laps.slice(-5).map((t, i, a) => ['Lap ' + (run.laps.length - a.length + i + 1), t, best]) }; };
+  run.result = () => ({ event: 'free', title: run.title, time: run.t, laps: run.laps, best: run.laps.length ? Math.min(...run.laps) : null, measureFrom: 0, measureTo: me.dist });
+  return run;
+}
+
+/* =========================== BUNCH RACES: points, scratch, elimination =========================== */
 const PR_ARCH = [
   { style: 'sprinter', name: 'Sprinter', jump: 230, interest: 1.0, color: '#ffd36b' },
   { style: 'breaker', name: 'Attacker', jump: 320, interest: 0.5, color: '#ff7b7b' },
@@ -897,98 +988,183 @@ const PR_ARCH = [
   { style: 'sitter', name: 'Wheel sitter', jump: 200, interest: 0.3, color: '#7bd3ff' }
 ];
 const PR_LANES = [0.15, 1.1];
-function prSlot(k) { return { off: 1.0 + k * 1.95, y: PR_LANES[0] }; }                  // the bunch rides single file along the black line
-function makePR(opts = {}) {
+// bunch passing: the lowest clear line just above the wheel in front (or underneath it when that rider is up the track)
+function laneFree(run, r, y, back, ahead) { for (const o of run.riders) { if (o === r || o.out) continue; const dp = wrapD(absPos(o) - absPos(r)); if (Math.abs(o.y - y) < 0.6 && dp > -back && dp < ahead) return false; } return true; }
+function passSteer(run, r) {
+  r.boxed = false; const a = aheadInLane(run, r, 3.5); if (!a) return;
+  for (const dy of [0.7, 0.95, 1.25, 1.6, 2.0]) { const y = a.y + dy; if (y > 3.0) break; if (laneFree(run, r, y, 1.0, 3.0)) { r.yT = y; return; } }
+  if (a.y > 0.9) { const y = Math.max(0.15, a.y - 0.75); if (laneFree(run, r, y, 1.0, 3.0)) { r.yT = y; return; } }
+  r.boxed = true;
+}
+const BUNCH_CFG = {
+  pr: { name: 'points race', key: 'pr', full: { M: 40, F: 25 } },
+  scr: { name: 'scratch race', key: 'scr', full: { M: 15, F: 10 } },
+  elim: { name: 'elimination', key: 'elim' }
+};
+function makeBunch(type, opts = {}) {
   RHO = airDensity();
-  const sex = SEXN(), fullKm = sex === 'F' ? 25 : 40, dsel = S.pr.dist, km = dsel === 'full' ? fullKm : dsel === 'half' ? fullKm / 2 : +dsel;
-  const laps = Math.max(10, Math.round(km * 1000 / TR.L / 10) * 10), total = laps * TR.L, nSpr = laps / 10;
-  const n = clamp(Math.round(S.pr.field || 11), 4, 17), levels = fieldLevels(S.pr.level || 'national', n);
-  const packKmh = levels.reduce((a, L) => a + lv(L, sex).pack, 0) / n;
-  const me = newRider({ name: 'You', color: '#ff3d9a', s0: TR.finish, lat: 1.0, ratio: myRatio() });
-  me.pts = 0; me.up = 0; me.down = 0; me.slot = n;
+  const C = BUNCH_CFG[type], cfgS = S[C.key], sex = SEXN();
+  const n = clamp(Math.round(cfgS.field || 11), 3, 19), levels = fieldLevels(cfgS.level || 'national', n);
+  let laps, km;
+  if (type === 'elim') { laps = 4 + 2 * n; km = laps * TR.L / 1000; }
+  else { const full = C.full[sex], d = cfgS.dist; km = d === 'full' ? full : d === 'half' ? full / 2 : +d; laps = type === 'pr' ? Math.max(10, Math.round(km * 1000 / TR.L / 10) * 10) : Math.max(8, Math.round(km * 1000 / TR.L)); km = laps * TR.L / 1000; }
+  const total = laps * TR.L, nSpr = type === 'pr' ? laps / 10 : 0;
+  const packKmh = levels.reduce((a, L) => a + lv(L, sex).pack, 0) / n * (type === 'scr' ? 1.02 : type === 'elim' ? 0.97 : 1);
+  const me = newRider({ name: 'You', color: '#ff3d9a', s0: TR.finish, lat: 1.6, ratio: myRatio() });
+  me.pts = 0; me.up = 0; me.down = 0;
   const bots = levels.map((L, i) => { const p = lv(L, sex), a = PR_ARCH[i % PR_ARCH.length], rm = sex === 'F' ? rnd(56, 64) : rnd(66, 76);
-    const r = newRider({ name: a.name + ' ' + (i + 1) + (S.pr.level === 'mixed' ? ' · ' + LEVEL_TAG[L] : ''), color: a.color, arch: a, level: L, s0: TR.finish, lat: 1.0, ratio: (sex === 'F' ? 98 : 102) / 27,
+    const r = newRider({ name: a.name + ' ' + (i + 1) + (cfgS.level === 'mixed' ? ' · ' + LEVEL_TAG[L] : ''), color: a.color, arch: a, level: L, s0: TR.finish, lat: 1.0, ratio: (sex === 'F' ? 98 : 102) / 27, female: sex === 'F',
       mass: rm + 7, cdaSeat: sex === 'F' ? 0.21 : 0.23, cdaStand: sex === 'F' ? 0.27 : 0.30, cda: sex === 'F' ? 0.21 : 0.23,
       pMax: p.prPmax * rnd(0.92, 1.08) * (a.style === 'sprinter' ? 1.12 : 1), cOpt: 118, fatTau: 9, fatFloor: 0.45 });
     r.cp = p.cpWkg * rm * rnd(0.96, 1.04); r.wp = r.wpMax = (sex === 'F' ? 16000 : 22000) * rnd(0.85, 1.15);
-    r.pts = 0; r.up = 0; r.down = 0; r.mode = 'pack'; r.int = {}; return r; });
-  const riders = [me, ...bots].sort(() => Math.random() - 0.5);
-  riders.forEach((r, k) => { r.slot = k; const s = prSlot(k); r.dist = -s.off; r.y = r.yT = s.y; r.v = 30 / 3.6; });
-  const run = { kind: 'pr', title: sexWord() + '\'s points race · ' + km + ' km', t: 0, phase: 'race', me, riders, ghosts: [], flags: {}, cue: null, lapLen: TR.L, totalDist: total,
-    H: 0, vH: 30 / 3.6, packV: packKmh / 3.6, laps, total, nSpr, sprints: [], log: [] };
-  setCue(run, 'NEUTRAL LAP', laps + ' laps, a sprint every 10 (5-3-2-1, final double). Lap the field for +20.', '#ffc93c', 4);
+    r.pts = 0; r.up = 0; r.down = 0; r.mode = 'pack'; r.int = {}; r.wph = Math.random() * 6.28; r.wf = rnd(0.08, 0.22); return r; });
+  const riders = [me, ...bots];
+  // the formation: bots ride in an order that keeps changing; the demo rider takes a place in it too, a real rider rides wherever they like
+  const order = bots.slice().sort(() => Math.random() - 0.5); if (opts.bot) order.splice(Math.floor(order.length / 2), 0, me);
+  const run = { kind: type, title: sexWord() + '\'s ' + C.name + (type === 'elim' ? ' · ' + (n + 1) + ' riders' : ' · ' + km + ' km'), t: 0, phase: 'race', me, riders, out: [], ghosts: [], flags: {}, cue: null, lapLen: TR.L, totalDist: total,
+    H: 0, vH: 30 / 3.6, packV: packKmh / 3.6, laps, total, nSpr, sprints: [], log: [], order, loose: 0.6, surge: 0, nextSurge: 8, nextShuffle: 6, nextSwing: 18, elimK: 1, elimLog: [] };
+  const slotIdx = r => { const i = order.indexOf(r); return i < 0 ? order.length : i; };
+  const slot = r => { const L = run.loose, i = slotIdx(r), sp = 1.95 - 0.8 * L; const wob = 0.5 + 0.5 * Math.sin((r.wph || 0) + run.t * (r.wf || 0.15));
+    return { off: 1.0 + i * sp, y: clamp(0.15 + (i % 2 ? L * 0.85 : 0) + wob * (0.1 + 0.7 * L) * (i % 3 === 0 ? 1 : 0.5), 0.15, 2.2) }; };
+  riders.forEach(r => { const s = slot(r); r.dist = -s.off - (r === me && !opts.bot ? 2 : 0); r.y = r.yT = r === me && !opts.bot ? 1.1 : s.y; r.v = 30 / 3.6; });
+  const intro = type === 'pr' ? laps + ' laps, a sprint every 10 (5-3-2-1, final double). Lap the field for +20.' : type === 'scr' ? laps + ' laps. First across the line wins; a lap gained beats everyone on the lead lap.' : 'After 4 laps, the last rider across the line every 2 laps is out. Don\'t be last.';
+  setCue(run, 'NEUTRAL LAP', intro, '#ffc93c', 4.5);
   const eff = r => r.dist - TR.L * (r.up - r.down);
-  const sprintNo = e => Math.floor(e / 2500) + 1;                   // the sprint you're heading for
-  const phantom = r => ({ s0: TR.finish, dist: run.H - prSlot(r.slot).off + TR.L * (r.up - r.down), v: run.vH, len: 1e-6 });
+  const sprintNo = e => Math.floor(e / 2500) + 1;
+  const active = () => riders.filter(r => !r.out);
+  const elimLine = k => 1000 + 500 * (k - 1);
+  const phantom = r => ({ s0: TR.finish, dist: run.H - slot(r).off + TR.L * (r.up - r.down), v: run.vH, len: 1e-6 });
+  // what the bunch is racing for next, as metres to go for rider r
+  const nextGoal = r => { const e = eff(r);
+    if (type === 'pr') { const k = sprintNo(e); return k <= nSpr ? { rem: k * 2500 - e, k, final: k === nSpr } : null; }
+    if (type === 'scr') return { rem: total - e, k: 1, final: true };
+    if (run.elimK <= n) { const D = elimLine(run.elimK); return { rem: D - e, k: run.elimK, final: active().length === 2 }; } return null; };
   const award = (r, k) => {
     const sp = run.sprints[k] || (run.sprints[k] = []); if (sp.length >= 4 || sp.includes(r)) return;
     const fin = k === nSpr, pts = (fin ? [10, 6, 4, 2] : [5, 3, 2, 1])[sp.length]; sp.push(r); r.pts += pts;
     if (r === me) setCue(run, '+' + pts + ' POINTS', (fin ? 'Final sprint' : 'Sprint ' + k) + ': ' + ['1st', '2nd', '3rd', '4th'][sp.length - 1], '#4ade80', 2.2);
-    if (sp.length === 4) run.log.unshift((fin ? 'Final' : 'S' + k) + ': ' + sp.map(x => x.name.split(' ')[0] + (x === me ? '' : '')).join(', '));
+    if (sp.length === 4) run.log.unshift((fin ? 'Final' : 'S' + k) + ': ' + sp.map(x => x.name.split(' · ')[0]).join(', '));
   };
   run.botPower = () => {
-    if (me.finished) return 110;
-    const e = eff(me), k = sprintNo(e), remS = k * 2500 - e;
-    if (k <= nSpr && remS < 260 && remS > 0) { if (me.jumpT == null) me.jumpT = run.t; return sprintP(me, run.t - me.jumpT); }
+    if (me.finished || me.out) return 100;
+    const g = nextGoal(me), danger = type === 'elim' && g && g.rem < 220 && g.rem > 0 && rankFromBack(me) <= 2;
+    if (g && g.rem > 0 && (g.rem < (type === 'elim' ? (g.final ? 260 : 0) : 260) || danger)) { if (me.jumpT == null) me.jumpT = run.t; return danger && !g.final ? Math.min(sprintP(me, run.t - me.jumpT), 900) : sprintP(me, run.t - me.jumpT); }
     me.jumpT = null; return followPower(me, phantom(me), 0, 650);
   };
+  const rankFromBack = r => active().filter(o => eff(o) < eff(r)).length + 1;   // 1 = last on the road
   run.update = (dt, P) => {
-    // the bunch: a virtual head that speeds up into sprints and eases after them
-    const eH = run.H, k = sprintNo(eH), remS = k * 2500 - eH, since = eH - (k - 1) * 2500;
-    let target = run.packV * (eH < 120 ? 0.75 : 1);
-    if (remS < 300) target += 4.5 / 3.6; else if (since < 350 && k > 1) target -= 3.5 / 3.6;
-    if (total - eH < 500) target += 5 / 3.6;
+    // ---- the bunch: a virtual head with surges and lulls; formation loose when slow, strung out when fast
+    const eH = run.H, gH = (() => { if (type === 'pr') { const k = sprintNo(eH); return k <= nSpr ? k * 2500 - eH : 9999; } if (type === 'scr') return total - eH; return run.elimK <= n ? elimLine(run.elimK) - eH : 9999; })();
+    const sinceGoal = type === 'pr' ? eH - (sprintNo(eH) - 1) * 2500 : type === 'elim' ? eH - (run.elimK > 1 ? elimLine(run.elimK - 1) : 0) : eH;
+    if (run.t > run.nextSurge) { run.surge = rnd(-2.5, 3.2) / 3.6; run.nextSurge = run.t + rnd(8, 22); if (run.surge > 0.6 && Math.random() < 0.5) run.log.unshift('The bunch lifts the pace'); }
+    let target = run.packV * (eH < 120 ? 0.75 : 1) + run.surge;
+    if (gH < 300 && type !== 'scr') target += 4.0 / 3.6; else if (sinceGoal < 350 && sinceGoal > 0 && eH > 400) target -= 3.5 / 3.6;
+    if (total - eH < 500) target += 2.5 / 3.6;
     run.vH += clamp(target - run.vH, -0.5 * dt, 0.45 * dt); run.H += run.vH * dt;
-    const sources = riders;
+    // the bunch is where its riders are: the virtual head can't run away from the main group
+    { const es = riders.filter(r => !r.out && !r.finished && r.mode !== 'attack' && r !== me).map(eff).sort((a, b) => b - a); if (es.length >= 2) { const lead = es[Math.min(es.length - 1, Math.floor(es.length * 0.3))]; if (run.H > lead + 35) { run.H = lead + 35; run.vH = Math.min(run.vH, run.packV + 1); } } }
+    const looseT = clamp((eH < 250 ? 0.8 : 0.35) + (sinceGoal < 400 && eH > 400 ? 0.45 : 0) - (gH < 450 ? 0.35 : 0) - run.surge * 0.4, 0, 1);
+    run.loose += (looseT - run.loose) * (1 - Math.exp(-dt / 4));
+    // ---- reshuffles: riders move up the outside, the front rider swings off
+    if (run.t > run.nextShuffle) { run.nextShuffle = run.t + rnd(4, 11) * (1.3 - run.loose * 0.5);
+      const back = order.filter((r, i) => i > order.length * 0.55 && r !== me && !r.out && r.mode === 'pack'); const r = back[Math.floor(Math.random() * back.length)];
+      if (r) { order.splice(order.indexOf(r), 1); order.splice(Math.floor(rnd(0, 3.99)), 0, r); r.moveUntil = run.t + 9; } }
+    if (run.t > run.nextSwing && gH > 700) { run.nextSwing = run.t + rnd(12, 26); const f = order[0]; if (f && f !== me) { order.shift(); order.push(f); f.swingUntil = run.t + 7; } }
     for (const r of riders) {
-      r.draftF = draftFactor(r, sources);
+      if (r.out) { r.yT = 3.6; physStep(r, 60, dt); continue; }
+      r.draftF = draftFactor(r, riders);
       const e = eff(r);
       if (r.finished) { r.yT = 2.8; physStep(r, r === me ? P : 90, dt); continue; }
       let Pr, wantPass = false;
       if (r === me) {
-        Pr = P; const a = aheadInLane(run, me, 3); const need = a ? followPower(me, a, 0.45, 99999) : 0;
-        wantPass = !!a && (me.v > a.v + 0.25 || P > need * 1.25 + 80);
+        Pr = P; me.pE = me.pE == null ? P : me.pE + (P - me.pE) * (1 - Math.exp(-dt / 0.6));
+        const a = aheadInLane(run, me, 2.5), hold = steadyPower(me, me.v, me.draftF) + me.mass * 0.15 * me.v;
+        if (a && (me.pE > hold * 1.12 + 40 || me.v > a.v + 0.3)) me.passT = run.t;          // pushing harder than the wheel in front: go round
+        wantPass = run.t - (me.passT ?? -9) < 1.6;
         me.posture = P > 900 ? 'standing' : 'seated';
-        if (wantPass) steer(run, me, true); else if (me.y > 0.4 && !occupied(run, me, PR_LANES[0], 0.9, 1.9)) me.yT = PR_LANES[0]; else if (me.y > 0.4) steer(run, me, false);
+        if (wantPass) passSteer(run, me);
+        else if (me.y > 0.4 && !occupied(run, me, PR_LANES[0], 0.9, 1.9) && !(run.t - (me.passT ?? -9) < 3)) me.yT = PR_LANES[0];
       } else {
-        const a = r.arch, sk = sprintNo(e), rS = sk * 2500 - e;
-        if (sk <= nSpr && r.int[sk] == null) r.int[sk] = Math.random() < (sk === nSpr ? 1 : a.interest);
-        if (r.mode === 'pack' && sk <= nSpr && r.int[sk] && rS < a.jump * rnd(0.9, 1.1) && rS > 0) { r.mode = 'sprint'; r.jumpT = run.t; }
-        if (r.mode === 'pack' && a.style !== 'sitter' && rS > 600 && since > 400 && r.wp > 0.7 * r.wpMax && riders.filter(o => o.mode === 'attack').length < 2 && Math.random() < dt / (a.style === 'breaker' ? 150 : a.style === 'diesel' ? 420 : 700)) { r.mode = 'attack'; r.attT = run.t; if (absPos(me) - absPos(r) < 30 && absPos(r) - absPos(me) < 30) setCue(run, 'ATTACK', r.name + ' has gone.', '#ffc93c', 1.6); }
-        if (r.mode === 'sprint') { Pr = sprintP(r, run.t - r.jumpT); wantPass = true; r.posture = run.t - r.jumpT < 3 ? 'standing' : 'seated'; if (rS > 2400 || rS <= 0) { r.mode = 'pack'; r.jumpT = null; } }
+        const a = r.arch, g = nextGoal(r), rS = g ? g.rem : 9999, gk = g ? g.k : 0;
+        if (type === 'pr' && g && r.int[gk] == null) r.int[gk] = Math.random() < (g.final ? 1 : a.interest);
+        const want = type === 'pr' ? (g && r.int[gk]) : type === 'scr' ? true : (g && (g.final || rankFromBack(r) <= 3));
+        const jumpAt = type === 'elim' && !(g && g.final) ? rnd(120, 200) : a.jump * rnd(0.9, 1.1);
+        if (r.mode === 'pack' && want && rS < jumpAt && rS > 0) { r.mode = 'sprint'; r.jumpT = run.t; }
+        if (r.mode === 'pack' && type !== 'elim' && a.style !== 'sitter' && rS > 600 && sinceGoal > 400 && r.wp > 0.7 * r.wpMax && riders.filter(o => o.mode === 'attack').length < 2 && Math.random() < dt / (a.style === 'breaker' ? 150 : a.style === 'diesel' ? 420 : 700)) { r.mode = 'attack'; r.attT = run.t; if (Math.abs(wrapD(absPos(me) - absPos(r))) < 30) setCue(run, 'ATTACK', r.name + ' has gone.', '#ffc93c', 1.6); run.log.unshift(r.name + ' attacks'); }
+        if (r.mode === 'sprint') { const elimFight = type === 'elim' && !(g && g.final); Pr = elimFight ? Math.min(sprintP(r, run.t - r.jumpT), r.cp * 2.2) : sprintP(r, run.t - r.jumpT); wantPass = true; r.posture = run.t - r.jumpT < 3 && !elimFight ? 'standing' : 'seated'; if (!g || rS > 2400 || rS <= -5 || (elimFight && rankFromBack(r) > 4)) { r.mode = 'pack'; r.jumpT = null; } }
         else if (r.mode === 'attack') { Pr = r.cp * (r.wp > 0.35 * r.wpMax ? 1.3 : 1.06); wantPass = true; r.posture = 'seated'; if (run.t - r.attT > 100 || r.wp < 0.12 * r.wpMax) r.mode = 'pack'; }
-        else { Pr = followPower(r, phantom(r), 0, r.cp * 1.6); r.posture = 'seated'; }
+        else {
+          const ph = phantom(r), gapToSlot = wrapD(absPos(ph) - absPos(r)); Pr = followPower(r, ph, 0, r.cp * 1.6); r.posture = 'seated';
+          const blk = aheadInLane(run, r, 1.2);
+          wantPass = (!!blk && gapToSlot > 1.2) || run.t < (r.moveUntil || 0);                   // stuck behind someone slower, or moving up: go round
+          if (run.t < (r.swingUntil || 0)) { r.yT = 1.9; Pr = Math.min(Pr, r.cp * 0.7); wantPass = false; }
+        }
         // W' balance: above CP drains it, below refills it; empty means CP is all that's left
         if (Pr > r.cp) r.wp -= (Pr - r.cp) * dt; else r.wp = Math.min(r.wpMax, r.wp + (r.cp - Pr) * dt * 0.5);
         if (r.wp <= 0) { r.wp = 0; Pr = Math.min(Pr, r.cp); if (r.mode !== 'pack') r.mode = 'pack'; }
-        if (wantPass) steer(run, r, true); else r.yT = prSlot(r.slot).y;
+        if (wantPass) passSteer(run, r); else if (!(run.t < (r.swingUntil || 0))) r.yT = slot(r).y;
       }
       physStep(r, Pr, dt);
-      // points: sprint lines every 10 laps, laps gained and lost against the bunch
-      const e2 = eff(r); for (let s = 1; s <= nSpr; s++) { const D = s * 2500; if (e < D && e2 >= D) award(r, s); }
-      if (e2 - run.H >= TR.L - 20) { r.up++; r.pts += 20; if (r === me) setCue(run, '+20 — LAP GAINED', 'You\'re back in the bunch, a lap up.', '#4ade80', 2.6); else run.log.unshift(r.name + ' gains a lap'); }
-      else if (run.H - e2 >= TR.L - 20) { r.down++; r.pts -= 20; if (r === me) setCue(run, '−20 — LAPPED', 'The bunch caught you.', '#ff4d4d', 2.6); else run.log.unshift(r.name + ' loses a lap'); }
-      if (eff(r) >= total && !r.finished) { r.finished = true; r.finishT = run.t; }
+      const e2 = eff(r);
+      if (type === 'pr') for (let s = 1; s <= nSpr; s++) { const D = s * 2500; if (e < D && e2 >= D) award(r, s); }
+      if (type === 'elim' && run.elimK <= n) { const D = elimLine(run.elimK); if (e < D && e2 >= D) r.elimCross = run.t; }
+      if (type !== 'elim') {
+        if (e2 - run.H >= TR.L - 20) { r.up++; if (type === 'pr') r.pts += 20; if (r === me) setCue(run, type === 'pr' ? '+20 — LAP GAINED' : 'LAP GAINED', 'You\'re back in the bunch, a lap up.', '#4ade80', 2.6); else run.log.unshift(r.name + ' gains a lap'); }
+        else if (run.H - e2 >= TR.L - 20) { r.down++; if (type === 'pr') r.pts -= 20; if (r === me) setCue(run, type === 'pr' ? '−20 — LAPPED' : 'LAPPED', 'The bunch caught you.', '#ff4d4d', 2.6); else run.log.unshift(r.name + ' loses a lap'); }
+      }
+      if (type !== 'elim' && eff(r) >= total && !r.finished) { r.finished = true; r.finishT = run.t - (eff(r) - total) / Math.max(r.v, 1); }
     }
-    // no riding through the wheel in front: you sit behind it
-    for (const r of riders) { const a = aheadInLane(run, r, 0.15); if (a) { const gap = wrapD(absPos(a) - absPos(r)) - PHYS.bikeLen; if (gap < 0.05) { r.v = Math.min(r.v, a.v); r.dist += gap - 0.05; if (r === me) me.boxed = true; } } }
-    const em = eff(me), nk = sprintNo(em), rr = nk * 2500 - em;
-    if (nk <= nSpr && rr < TR.L && rr > 0) once(run, 'bell' + nk, () => { beep(1500, 0.1); setTimeout(() => beep(1500, 0.1), 180); setCue(run, nk === nSpr ? 'BELL — FINAL SPRINT' : 'BELL — SPRINT ' + nk, nk === nSpr ? 'Double points: 10-6-4-2.' : '5-3-2-1 on the line.', '#ffc93c', 1.8); });
-    if (me.finished && run.phase !== 'done') { run.phase = 'done'; run.doneT = run.t; run.final = me.finishT; const pl = standings().indexOf(me) + 1; beep(1800, 0.35); setCue(run, 'P' + pl, me.pts + ' points', pl === 1 ? '#4ade80' : '#fff', 3.5, false); }
-    if (run.phase === 'done' && (riders.every(r => r.finished) || run.t - run.doneT > 15)) run.done = true;
+    // ---- elimination: when everyone still in has crossed the line (or the bunch is well past it), the last one is out
+    if (type === 'elim' && run.elimK <= n) {
+      const D = elimLine(run.elimK), act = active(), crossed = act.filter(r => r.elimCross != null && eff(r) >= D);
+      if (crossed.length === act.length || run.H > D + 80) {
+        const notIn = act.filter(r => !(r.elimCross != null && eff(r) >= D));
+        const loser = notIn.length ? notIn.sort((a, b) => eff(a) - eff(b))[0] : crossed.sort((a, b) => b.elimCross - a.elimCross)[0];
+        loser.out = true; loser.outT = run.t; loser.place = act.length; run.elimLog.push(loser); act.forEach(r => r.elimCross = null);
+        const oi = order.indexOf(loser); if (oi >= 0) order.splice(oi, 1);
+        beep(loser === me ? 300 : 700, 0.2); setCue(run, loser === me ? 'ELIMINATED' : 'OUT: ' + loser.name.split(' · ')[0].toUpperCase(), (act.length - 1) + ' riders left' + (act.length - 1 === 2 ? ' · next line is the final sprint' : ''), loser === me ? '#ff4d4d' : '#ffc93c', 2.4);
+        run.log.unshift((loser === me ? 'You are' : loser.name + ' is') + ' out (' + ordinal(act.length) + ')'); run.elimK++;
+        if (act.length - 1 === 1) { const w = act.find(r => r !== loser); w.place = 1; w.finished = true; w.finishT = run.t; }
+      }
+      // pulled riders leave the track after a few seconds
+      for (const r of riders.slice()) if (r.out && run.t - r.outT > 5 && r !== me) { riders.splice(riders.indexOf(r), 1); run.out.push(r); }
+    }
+    // ---- no riding through the wheel in front: you sit behind it
+    for (const r of riders) { if (r.out) continue; const a = aheadInLane(run, r, 0.15); if (a && !a.out) { const gap = wrapD(absPos(a) - absPos(r)) - PHYS.bikeLen; if (gap < 0.05) { r.v = Math.min(r.v, a.v); r.dist += gap - 0.05; if (r === me) me.boxed = true; } } }
+    // ---- bells and the end
+    const gm = nextGoal(me);
+    if (gm && gm.rem < TR.L && gm.rem > 0 && !me.out) once(run, 'bell' + type + gm.k + (gm.final ? 'f' : ''), () => { beep(1500, 0.1); setTimeout(() => beep(1500, 0.1), 180);
+      setCue(run, type === 'pr' ? (gm.final ? 'BELL — FINAL SPRINT' : 'BELL — SPRINT ' + gm.k) : type === 'scr' ? 'BELL — LAST LAP' : gm.final ? 'BELL — FINAL SPRINT' : 'ELIMINATION LAP', type === 'pr' ? (gm.final ? 'Double points: 10-6-4-2.' : '5-3-2-1 on the line.') : type === 'elim' && !gm.final ? 'You\'re ' + ordinal(rankFromBack(me)) + ' from the back.' : 'First across the line.', '#ffc93c', 1.8); });
+    const meDone = type === 'elim' ? (me.out || me.finished) : me.finished;
+    if (meDone && run.phase !== 'done') { run.phase = 'done'; run.doneT = run.t; run.final = me.finishT ?? run.t; const pl = placeOf(me); beep(pl === 1 ? 1800 : 900, 0.35); setCue(run, 'P' + pl, type === 'pr' ? me.pts + ' points' : type === 'elim' ? (pl === 1 ? 'Last rider standing' : 'Eliminated in ' + ordinal(pl)) : me.up - me.down ? (me.up - me.down > 0 ? '+' : '') + (me.up - me.down) + ' lap' : '', pl === 1 ? '#4ade80' : '#fff', 3.5, false); }
+    if (run.phase === 'done' && (type === 'elim' ? run.t - run.doneT > 3 : (riders.every(r => r.finished || r.out) || run.t - run.doneT > 15))) run.done = true;
   };
-  const standings = () => riders.slice().sort((a, b) => b.pts - a.pts || ((run.sprints[nSpr] || []).indexOf(a) + 1 || 99) - ((run.sprints[nSpr] || []).indexOf(b) + 1 || 99) || eff(b) - eff(a));
+  const finOrder = () => riders.concat(run.out).filter(r => r.finished).sort((a, b) => a.finishT - b.finishT);
+  const standings = () => {
+    const all = riders.concat(run.out);
+    if (type === 'pr') return all.slice().sort((a, b) => b.pts - a.pts || ((run.sprints[nSpr] || []).indexOf(a) + 1 || 99) - ((run.sprints[nSpr] || []).indexOf(b) + 1 || 99) || eff(b) - eff(a));
+    if (type === 'scr') { const fo = finOrder(); return all.slice().sort((a, b) => (b.up - b.down) - (a.up - a.down) || ((fo.indexOf(a) + 1) || 99) - ((fo.indexOf(b) + 1) || 99) || eff(b) - eff(a)); }
+    return all.slice().sort((a, b) => (a.place || 0) - (b.place || 0) || (a.out ? 1 : 0) - (b.out ? 1 : 0) || eff(b) - eff(a)).sort((a, b) => (a.out && b.out) ? a.place - b.place : a.out ? 1 : b.out ? -1 : eff(b) - eff(a));
+  };
+  const placeOf = r => type === 'elim' ? (r.place || 1) : standings().indexOf(r) + 1;
   run.hud = () => {
-    const st = standings(), em = eff(me), lapNow = Math.min(laps, Math.floor(Math.max(0, em) / TR.L) + 1), nk = sprintNo(em);
-    const toSpr = nk <= nSpr ? Math.ceil((nk * 2500 - em) / TR.L) : 0, gapB = em - run.H;
-    return { clock: run.t, main: mss(run.t).replace(/\.\d+$/, ''), sub: (nk <= nSpr ? (toSpr <= 1 ? 'Sprint ' + nk + ' this lap' : 'Sprint ' + nk + ' in ' + toSpr + ' laps') : 'Finish') + ' · ' + (Math.abs(gapB) < 15 ? 'in the bunch' : gapB > 0 ? fmt(gapB, 0) + ' m ahead of the bunch' : fmt(-gapB, 0) + ' m behind the bunch'),
-      lap: lapNow + ' / ' + laps, remaining: Math.max(0, total - em), delta: null,
-      plan: st.slice(0, 9).map((r, i) => [(i + 1) + '. ' + r.name + (r.up - r.down ? ' (' + (r.up - r.down > 0 ? '+' : '') + (r.up - r.down) + ' lap)' : ''), r.pts + ' pts']).concat(st.indexOf(me) > 8 ? [[(st.indexOf(me) + 1) + '. You', me.pts + ' pts']] : []),
-      standings: true, boxed: me.boxed };
+    const em = eff(me), lapNow = Math.min(laps, Math.floor(Math.max(0, em) / TR.L) + 1), gm = nextGoal(me), gapB = em - run.H;
+    const toGoal = gm ? Math.ceil(gm.rem / TR.L) : 0, where = me.out ? 'out of the race' : Math.abs(gapB) < 18 ? 'in the bunch' : gapB > 0 ? fmt(gapB, 0) + ' m ahead of the bunch' : fmt(-gapB, 0) + ' m behind the bunch';
+    let sub, plan;
+    if (type === 'pr') { sub = (gm ? (toGoal <= 1 ? 'Sprint ' + gm.k + ' this lap' : 'Sprint ' + gm.k + ' in ' + toGoal + ' laps') : 'Finish') + ' · ' + where;
+      const st = standings(); plan = st.slice(0, 9).map((r, i) => [(i + 1) + '. ' + r.name + (r.up - r.down ? ' (' + (r.up - r.down > 0 ? '+' : '') + (r.up - r.down) + ' lap)' : ''), r.pts + ' pts']).concat(st.indexOf(me) > 8 ? [[(st.indexOf(me) + 1) + '. You', me.pts + ' pts']] : []); }
+    else if (type === 'scr') { sub = (laps - lapNow + 1) + ' laps to go · ' + where; const st = standings();
+      plan = st.slice(0, 9).map((r, i) => [(i + 1) + '. ' + r.name, r.up - r.down ? (r.up - r.down > 0 ? '+' : '') + (r.up - r.down) + ' lap' : (i ? fmt(eff(r) - eff(st[0]), 0) + ' m' : 'lead')]); }
+    else { const act = active(); sub = me.out ? 'Eliminated' : act.length + ' riders left · ' + (gm ? (gm.final ? 'final sprint' : 'next elimination') + ' in ' + Math.max(1, toGoal) + (toGoal > 1 ? ' laps' : ' lap') : '') + ' · you\'re ' + ordinal(rankFromBack(me)) + ' from the back';
+      plan = act.slice().sort((a, b) => eff(b) - eff(a)).slice(0, 8).map((r, i, arr) => [(i + 1) + '. ' + r.name, i === arr.length - 1 && arr.length === act.length ? 'LAST' : '']).concat(run.elimLog.slice(-3).reverse().map(r => ['out ' + ordinal(r.place) + ': ' + r.name.split(' · ')[0], ''])); }
+    return { clock: run.t, main: mss(run.t).replace(/\.\d+$/, ''), sub, lap: lapNow + ' / ' + laps, remaining: Math.max(0, total - em), delta: null, plan, standings: true, boxed: me.boxed };
   };
-  run.result = () => { const st = standings(); return { event: 'pr', title: run.title, time: run.final, place: st.indexOf(me) + 1, points: me.pts, order: st.map(r => ({ name: r.name, t: null, pts: r.pts, laps: r.up - r.down })), log: run.log.slice(0, 12), measureFrom: 0, measureTo: total }; };
+  run.result = () => { const st = standings(); return { event: type, title: run.title, time: run.final, place: placeOf(me), points: me.pts, laps: me.up - me.down,
+    order: st.map(r => ({ name: r.name, t: r.finishT ?? null, pts: r.pts, laps: r.up - r.down, place: r.place })), log: run.log.slice(0, 14), measureFrom: 0, measureTo: Math.max(1, eff(me)) }; };
   return run;
 }
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const makePR = (o) => makeBunch('pr', o);
 
 </script>
 <script>
@@ -1176,34 +1352,51 @@ function ik(a,c,l1,l2,hint,out){tv2.subVectors(c,a);let L=tv2.length();L=clamp(L
 let ASSETS=null;
 (function loadRider(){try{if(!THREE.GLTFLoader||!window.RIDER_GLB_B64)return;const bin=atob(window.RIDER_GLB_B64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
   new THREE.GLTFLoader().parse(buf.buffer,'',gl=>{const A={};gl.scene.traverse(o=>{if(o.isMesh||o.isGroup||o.isObject3D){if(o.name&&!A[o.name])A[o.name]=o}});A.ok=!!(A.bike&&A.thigh);if(A.ok)ASSETS=A;if(ASSETS)setTimeout(onAssets,0)},e=>console.warn('glb',e))}catch(e){console.warn('glb',e)}})();
-function cloneAsset(name,ghost,suit){const src=ASSETS[name];const o=src.clone(true);o.position.set(0,0,0);o.rotation.set(0,0,0);if(name!=='glove')o.scale.set(1,1,1);
-  o.traverse(m=>{if(m.isMesh){m.castShadow=!ghost;const mats=Array.isArray(m.material)?m.material:[m.material];const nm=mats.map(mt=>{const c=mt.clone();if(suit!=null&&mt.name==='suit')c.color.setHex(suit);if(ghost){c.transparent=true;c.opacity=0.45;c.depthWrite=false}return c});m.material=Array.isArray(m.material)?nm:nm[0]}});return o}
+function cloneAsset(name,ghost,look){const src=ASSETS[name];const o=src.clone(true);o.position.set(0,0,0);o.rotation.set(0,0,0);if(name!=='glove')o.scale.set(1,1,1);
+  look=look||{};o.traverse(m=>{if(m.isMesh){m.castShadow=!ghost;const mats=Array.isArray(m.material)?m.material:[m.material];const nm=mats.map(mt=>{const c=mt.clone();const col=look[mt.name];if(col!=null)c.color.setHex(col);if(ghost){c.transparent=true;c.opacity=0.45;c.depthWrite=false}return c});m.material=Array.isArray(m.material)?nm:nm[0]}});return o}
 function buildRiderGLB(o){
-  const ghost=!!o.ghost,suit=o.suit??0xb3121b;const root=new THREE.Group(),bike=new THREE.Group(),body=new THREE.Group();root.add(bike);root.add(body);
-  const add=(n,par)=>{const c=cloneAsset(n,ghost,suit);(par||body).add(c);return c};
-  bike.add(cloneAsset('bike',ghost,suit));
+  const ghost=!!o.ghost,lk=o.look||{kit:KITS[1],skin:SKINS[1],hair:HAIRS[0],female:false},K_=lk.kit,W=lk.female?0.88:1;
+  const base={suit:K_.main,skin:lk.skin,suit2:0x161616,helmet:K_.helm,red:K_.acc},armL=Object.assign({},base,{suit:K_.acc}),legL=base;
+  const root=new THREE.Group(),bike=new THREE.Group(),body=new THREE.Group();root.add(bike);root.add(body);
+  const add=(n,par,lkp)=>{const c=cloneAsset(n,ghost,lkp||base);(par||body).add(c);return c};
+  bike.add(cloneAsset('bike',ghost,base));
   const wF=add('wheel_F',bike);wF.position.copy(ASSETS.wheel_F.position);const wR=add('wheel_R',bike);wR.position.copy(ASSETS.wheel_R.position);
   const cr=add('cranks',bike);cr.position.copy(ASSETS.cranks.position);
-  // the GLB child meshes keep their offsets relative to each node origin, so reset node-level transforms only
-  const P={thigh:[add('thigh'),add('thigh')],shin:[add('shin'),add('shin')],foot:[add('foot'),add('foot')],upper:[add('upper'),add('upper')],fore:[add('fore'),add('fore')],glove:[add('glove'),add('glove')],
-    knee:[add('joint'),add('joint')],elbow:[add('joint'),add('joint')],torso:add('torso'),neck:add('neck'),head:add('head')};
-  P.knee.forEach(k=>k.scale.setScalar(0.058));P.elbow.forEach(k=>k.scale.setScalar(0.045));
-  const H=[V(),V()],K=V(),E=V(),S=[V(),V()],Hd=[V(),V()],ped=[V(),V()],kneeHint=V(1,0.25,0),tmpA=V(),tmpB=V();
+  const P={thigh:[add('thigh',0,legL),add('thigh',0,legL)],shin:[add('shin'),add('shin')],foot:[add('foot'),add('foot')],upper:[add('upper',0,armL),add('upper',0,armL)],fore:[add('fore'),add('fore')],glove:[add('glove'),add('glove')],
+    knee:[add('joint',0,legL),add('joint',0,legL)],elbow:[add('joint',0,armL),add('joint',0,armL)],torso:add('torso'),neck:add('neck'),head:add('head')};
+  P.knee.forEach(k=>k.scale.setScalar(0.058*W));P.elbow.forEach(k=>k.scale.setScalar(0.045*W));
+  // hair for women riders: a ponytail out of the back of the helmet
+  if(lk.female){const hm=new THREE.MeshStandardMaterial(Object.assign({color:lk.hair,roughness:0.75},ghost?{transparent:true,opacity:0.45,depthWrite:false}:{}));
+    const tail=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.016,0.17,10),hm);tail.castShadow=!ghost;
+    const bun=new THREE.Mesh(new THREE.SphereGeometry(0.045,10,8),hm);bun.castShadow=!ghost;P.hair=new THREE.Group();P.hair.add(bun);P.hair.add(tail);bun.position.set(-0.1,-0.02,0);tail.position.set(-0.16,-0.08,0);tail.rotation.z=-0.9;body.add(P.hair)}
+  // aero extensions (pursuit / kilo): pads and bars, shown only in the aero position
+  const aeroM=new THREE.MeshStandardMaterial(Object.assign({color:0x15171c,roughness:0.35,metalness:0.3},ghost?{transparent:true,opacity:0.45,depthWrite:false}:{}));
+  const aero=new THREE.Group();for(const sd of [1,-1]){const ext=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.34,10),aeroM);ext.rotation.z=-Math.PI/2+0.12;ext.position.set(0.72,0.885,0.045*sd);aero.add(ext);
+    const tip=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.07,10),aeroM);tip.position.set(0.885,0.92,0.045*sd);tip.rotation.z=-0.35;aero.add(tip);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.025,0.075),aeroM);pad.position.set(0.575,0.875,0.085*sd);aero.add(pad);
+    const riser=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.07,0.03),aeroM);riser.position.set(0.6,0.835,0.07*sd);aero.add(riser)}
+  aero.traverse(m=>{if(m.isMesh)m.castShadow=!ghost});aero.visible=false;bike.add(aero);
+  const H=[V(),V()],Kn=V(),E=V(),Sh=[V(),V()],Hd=[V(),V()],ped=[V(),V()],kneeHint=V(1,0.25,0),tmpA=V(),tmpB=V();
+  const SL=(m,a,b)=>{setLimb(m,a,b);m.scale.x*=W;m.scale.z*=W};
   const st={root,bike,body,P,bars:null};
-  st.update=(ang,stand,fp)=>{
+  st.update=(ang,stand,fp,isAero)=>{
+    const ae=!!isAero&&!stand;aero.visible=ae;
     const rock=stand?0.13*Math.sin(ang):0.015*Math.sin(ang);bike.rotation.x=rock;const cr_=Math.cos(rock),sr=Math.sin(rock);
     const R=v=>{const y=v.y*cr_-v.z*sr,z=v.y*sr+v.z*cr_;v.y=y;v.z=z;return v};
     wF.rotation.z=-ang*2.9;wR.rotation.z=-ang*2.9;cr.rotation.z=-ang;
     for(let i=0;i<2;i++){const a=-ang+(i?Math.PI:0),sd=i?-1:1;ped[i].set(0.1725*Math.cos(a),0.28+0.1725*Math.sin(a),0.125*sd)}
-    const lift=stand?1:0,hip=V(-0.17+0.17*lift,1.035+0.1*lift,0),sh=V(0.30+0.09*lift,1.20+0.06*lift,0);
-    for(let i=0;i<2;i++){const sd=i?-1:1;H[i].set(hip.x,hip.y,0.09*sd);S[i].set(sh.x,sh.y,0.19*sd);Hd[i].set(0.665,0.765,0.19*sd);R(Hd[i]);R(ped[i]);
-      ik(H[i],ped[i],0.47,0.47,kneeHint,K);setLimb(P.thigh[i],H[i],K);setLimb(P.shin[i],K,ped[i]);P.knee[i].position.copy(K);
-      tmpA.copy(ped[i]).add(V(-0.05,0,0));tmpB.copy(ped[i]).add(V(0.13,-0.02,0));setLimb(P.foot[i],tmpA,tmpB);
-      ik(S[i],Hd[i],0.31,0.31,V(-0.25,-0.15,sd),E);setLimb(P.upper[i],S[i],E);setLimb(P.fore[i],E,Hd[i]);P.elbow[i].position.copy(E);P.glove[i].position.copy(Hd[i])}
-    setLimb(P.torso,hip,sh);const head=V(sh.x+0.15,sh.y+0.12,0);setLimb(P.neck,sh,head);P.head.position.copy(head);P.head.rotation.set(0,0,-0.2);
-    const hide=!fp;P.torso.visible=P.neck.visible=P.head.visible=hide;wR.visible=hide;P.upper.forEach(x=>x.visible=hide);P.elbow.forEach(x=>x.visible=hide);
+    const lift=stand?1:0,hip=ae?V(-0.13,1.045,0):V(-0.17+0.17*lift,1.035+0.1*lift,0),sh=ae?V(0.42,1.075,0):V(0.30+0.09*lift,1.20+0.06*lift,0);
+    for(let i=0;i<2;i++){const sd=i?-1:1;H[i].set(hip.x,hip.y,0.09*sd*W);Sh[i].set(sh.x,sh.y,(ae?0.15:0.19)*sd*W);R(ped[i]);
+      ik(H[i],ped[i],0.47,0.47,kneeHint,Kn);SL(P.thigh[i],H[i],Kn);SL(P.shin[i],Kn,ped[i]);P.knee[i].position.copy(Kn);
+      tmpA.copy(ped[i]).add(V(-0.05,0,0));tmpB.copy(ped[i]).add(V(0.13,-0.02,0));SL(P.foot[i],tmpA,tmpB);
+      if(ae){E.set(0.575,0.905,0.085*sd);Hd[i].set(0.875,0.935,0.05*sd)}else{Hd[i].set(0.665,0.765,0.19*sd);R(Hd[i]);ik(Sh[i],Hd[i],0.31,0.31,V(-0.25,-0.15,sd),E)}
+      SL(P.upper[i],Sh[i],E);SL(P.fore[i],E,Hd[i]);P.elbow[i].position.copy(E);P.glove[i].position.copy(Hd[i])}
+    SL(P.torso,hip,sh);const head=ae?V(sh.x+0.16,sh.y+0.07,0):V(sh.x+0.15,sh.y+0.12,0);SL(P.neck,sh,head);P.head.position.copy(head);P.head.rotation.set(0,0,ae?-0.05:-0.2);
+    if(P.hair){P.hair.position.copy(head);P.hair.rotation.set(0,0,ae?-0.05:-0.2)}
+    const hide=!fp;P.torso.visible=P.neck.visible=P.head.visible=hide;if(P.hair)P.hair.visible=hide;wR.visible=hide;P.upper.forEach(x=>x.visible=hide);P.elbow.forEach(x=>x.visible=hide);
   };
   st.setBars=()=>{};
+  if(lk.female)body.scale.set(0.97,0.97,1);
   scene.add(root);return st;
 }
 
@@ -1236,8 +1429,8 @@ function buildMoto(){
   }
   function makeModel(r, isMe) {
     if (r.derny) return buildMoto();
-    const suit = isMe ? 0xb3121b : parseInt(String(r.color || '#2f6fd8').replace('#', ''), 16);
-    return ASSETS ? buildRiderGLB({ suit, ghost: !!r.ghost }) : buildSimple({ suit, ghost: !!r.ghost });
+    const look = lookFor(r, isMe);
+    return ASSETS ? buildRiderGLB({ look, ghost: !!r.ghost }) : buildSimple({ suit: look.kit.main, ghost: !!r.ghost });
   }
   const vF = new THREE.Vector3(), vU = new THREE.Vector3(), vS = new THREE.Vector3(), mtx = new THREE.Matrix4();
   function place(st, r, dt, fp) {
@@ -1248,7 +1441,7 @@ function buildMoto(){
     vS.crossVectors(vF, vU).normalize(); vF.crossVectors(vU, vS).normalize(); mtx.makeBasis(vF, vU, vS);
     st.root.position.set(p.x, p.h, p.z); st.root.quaternion.setFromRotationMatrix(mtx);
     r._ang = (r._ang || 0) + (r.derny ? 0 : r.v / ((r.ratio || 4.4) * (r.circ || 2.1)) * 2 * Math.PI * dt);
-    if (st.update) st.update(r._ang, r.posture === 'standing', fp);
+    if (st.update) st.update(r._ang, r.posture === 'standing', fp, r.posture === 'aero');
     return p;
   }
   let gate = null;
@@ -1275,8 +1468,9 @@ function buildMoto(){
     if (meModel) {
       if (cam.parent !== meModel.root) meModel.root.add(cam);
       const stand = me.posture === 'standing';
-      cam.position.set(stand ? 0.30 : 0.22, stand ? 1.22 : 1.15, 0);       // chest, in the bike's own frame
-      cam.rotation.set(-0.2, -Math.PI / 2, 0, 'YXZ');                     // straight ahead along the bike, tilted down to the bars
+      const aeroP = me.posture === 'aero';
+      cam.position.set(stand ? 0.30 : aeroP ? 0.30 : 0.22, stand ? 1.22 : aeroP ? 1.15 : 1.15, 0);       // chest, in the bike's own frame
+      cam.rotation.set(aeroP ? -0.1 : -0.2, -Math.PI / 2, 0, 'YXZ');                     // straight ahead along the bike, tilted down to the bars
       cam.fov = 74 + clamp(me.v * 0.3, 0, 8); cam.updateProjectionMatrix();
     }
     R3.render(scene, cam); return true;
@@ -1295,12 +1489,23 @@ const listeners = new Set();
 function emit() { listeners.forEach(f => f()); }
 function startRun(kind, opts = {}) {
   audio(); RHO = airDensity();
-  const run = kind === 'f200' || kind === 'f100' ? makeF200(Object.assign({}, opts, { zone: kind })) : kind === 'ts' ? makeTS(opts) : kind === 'ip' ? makeIP(opts) : kind === 'pr' ? makePR(opts) : makeKeirin(opts);
+  const run = /^f(100|200|250)$/.test(kind) ? makeF200(Object.assign({}, opts, { zone: kind })) : kind === 'ts' ? makeTS(opts) : kind === 'ip' ? makeIP(opts)
+    : kind === 'pr' || kind === 'scr' || kind === 'elim' ? makeBunch(kind, opts) : kind === 'kilo' ? makeKilo(opts) : kind === 'ss' ? makeKilo(Object.assign({}, opts, { drill: true }))
+    : kind === 'free' ? makeFree(opts) : makeKeirin(opts);
+  run.startOpts = Object.assign({ kind }, opts);
   Object.assign(RUN, { cur: run, samples: [], team: run.team ? run.team.map(() => []) : null, startMs: Date.now(), peak: 0, p3: [], result: null, acc: 0, nextRec: 0, label: opts.label || run.title });
   RUN.bot = opts.bot != null ? opts.bot : (RUN.autoRider && !bleLive());
   emit();
 }
 function stopRun() { RUN.cur = null; RUN.result = null; trainerTick(null); emit(); }
+// Esc / End during a free ride finishes it to the results screen; elsewhere it abandons the ride
+function endRide() { const r = RUN.cur; if (r && !r.done && r.endless) { r.stopReq = true; return; } stopRun(); }
+// a ride counts as saved once its file is downloaded or it is kept as a ghost
+function markSaved(how) { if (RUN.result) { RUN.result.saved = RUN.result.saved || how || true; emit(); } }
+const needsSave = () => !!(RUN.result && !RUN.result.saved && RUN.result.samples && RUN.result.samples.length > 20);
+window.addEventListener('beforeunload', e => { if (needsSave()) { e.preventDefault(); e.returnValue = ''; } });
+const History = { key: 'fs.history', all() { try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; } },
+  add(r) { const h = this.all(); h.unshift({ date: new Date().toISOString(), event: r.event, title: r.title, time: r.time, place: r.place ?? null, points: r.points ?? null, source: r.source }); try { localStorage.setItem(this.key, JSON.stringify(h.slice(0, 200))); } catch (e) {} } };
 function currentPower(run) { if (bleLive()) return BLE.power; if (RUN.bot) return Math.max(0, run.botPower()); return RUN.manualW; }
 function tickRun(dtReal) {
   const run = RUN.cur; if (!run || run.done) return;
@@ -1315,7 +1520,7 @@ function tickRun(dtReal) {
         if (RUN.team) run.team.forEach((r, i) => RUN.team[i].push([+run.t.toFixed(2), +r.dist.toFixed(3), +r.y.toFixed(3), +r.v.toFixed(3)]));
       }
     }
-    if (run.done) { RUN.result = Object.assign(run.result(), { samples: RUN.samples, team: RUN.team, startMs: RUN.startMs, label: RUN.label, s0: run.me.s0, bot: RUN.bot && !bleLive(), source: bleLive() ? 'trainer' : RUN.bot ? 'demo rider' : 'keyboard' }); emit(); break; }
+    if (run.done) { RUN.result = Object.assign(run.result(), { samples: RUN.samples, team: RUN.team, startMs: RUN.startMs, label: RUN.label, s0: run.me.s0, bot: RUN.bot && !bleLive(), source: bleLive() ? 'trainer' : RUN.bot ? 'demo rider' : 'keyboard', profile: JSON.parse(JSON.stringify(S.rider)), startOpts: run.startOpts }); History.add(RUN.result); emit(); break; }
   }
   trainerTick(run.me, run.phase === 'gate' ? 18 : 0);
 }
@@ -1385,22 +1590,22 @@ function GhostPick({ ev, options }) {
 }
 
 function F200Card({ ver, bump, k = 'f200' }) {
-  const Z = k === 'f100' ? 100 : 200, C = S[k];
+  const Z = k === 'f100' ? 100 : k === 'f250' ? 250 : 200, C = S[k];
   const plan = useMemo(() => planF200(k), [ver]);
   const saved = GhostStore.forEvent(k); const best = GhostStore.best(k);
   const [csv, setCsv] = useState(''); const [hz, setHz] = useState(1); const [gname, setGname] = useState('Watt profile');
-  return html`<div class="card ev"><h2>Flying ${Z}</h2>
+  return html`<div class="card ev"><h2>${Z === 250 ? 'Flying lap (250 m)' : 'Flying ' + Z}</h2>
     <p>2.5-lap wind-up and a ${Z} m timed zone${Z === 100 ? ' ending at the finish line: a later, shorter dive and pure top speed' : ''}. The app climbs you to the balustrade, picks the dive point for your gear and profile, dives you into the sprinter's lane, and handles standing and sitting.</p>
     <div class="grid2"><${Num} path=${k + '.target'} label="Target (s)" step="0.01" onChange=${bump}/><${Num} path=${k + '.pb'} label="PB (s)" step="0.01" onChange=${bump}/></div>
     <div class="plan"><div><span>Your profile predicts</span><b>${fmt(plan.pred, 2)} s</b></div><div><span>Dive at</span><b>${Math.round(plan.dive)} m · ${locName(mod(TR.finish - Z, TR.L) - plan.dive)}</b></div><div><span>Rail / line speed</span><b>${fmt(plan.vr * 3.6, 1)} / ${fmt(plan.ve * 3.6, 1)} km/h</b></div><div><span>Hold for ${fmt(C.target, 2)}</span><b>${Math.round(plan.holdP)} W</b></div></div>
     <h4>Ghosts</h4><p class="note">Ghosts ride with you through the wind-up and start their own clock the moment you dive, so the gap you see is the ${Z} itself. Each one crosses the line in exactly its time.</p>
-    <${GhostPick} ev=${k} options=${[{ id: 'target', label: 'Target ' + fmt(C.target, 2) }, { id: 'pbtime', label: 'Your PB ' + fmt(C.pb, 2) }].concat(F200_LEVELS_BY[SEXN()].map(L => ({ id: L.id, label: (Z === 100 ? L.label + ' (' + fmt(L.t, 2) + ' F200 pace)' : fmt(L.t, 2) + ' · ' + L.label) })), [{ id: 'pb', label: 'Best saved ride' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]).concat(saved.filter(g => g !== best).map(g => ({ id: g.id, label: g.name + (g.watts ? ' · watt profile' : '') })))}/>
+    <${GhostPick} ev=${k} options=${[{ id: 'target', label: 'Target ' + fmt(C.target, 2) }, { id: 'pbtime', label: 'Your PB ' + fmt(C.pb, 2) }].concat(F200_LEVELS_BY[SEXN()].map(L => ({ id: L.id, label: (Z !== 200 ? L.label + ' (' + fmt(L.t, 2) + ' F200 pace)' : fmt(L.t, 2) + ' · ' + L.label) })), [{ id: 'pb', label: 'Best saved ride' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]).concat(saved.filter(g => g !== best).map(g => ({ id: g.id, label: g.name + (g.watts ? ' · watt profile' : '') })))}/>
     <details><summary>Add a custom watt-profile ghost</summary>
       <textarea rows="4" placeholder="Paste watts, one number per line or comma-separated (from the push-off to the finish)" value=${csv} onInput=${e => setCsv(e.target.value)}></textarea>
       <div class="grid2"><label class="f"><span>Samples per second</span><input type="number" value=${hz} onInput=${e => setHz(+e.target.value || 1)}/></label><label class="f"><span>Name</span><input value=${gname} onInput=${e => setGname(e.target.value)}/></label></div>
       <button class="btn alt" onClick=${() => { const w = csv.split(/[\s,;]+/).map(Number).filter(x => isFinite(x) && x >= 0); if (w.length < 5) return; GhostStore.add({ id: 'w' + Date.now(), name: gname, event: k, watts: w, hz, date: new Date().toISOString() }); const s = S.ghostSel[k] || (S.ghostSel[k] = []); s.push(GhostStore.all()[0].id); saveSettings(); setCsv(''); bump(); }}>Save watt ghost</button>
     </details>
-    <button class="btn" onClick=${() => startRun(k)}>Ride flying ${Z}</button></div>`;
+    <button class="btn" onClick=${() => startRun(k)}>${Z === 250 ? 'Ride the flying lap' : 'Ride flying ' + Z}</button></div>`;
 }
 
 function TSCard({ ver, bump }) {
@@ -1453,6 +1658,72 @@ function PRCard({ bump }) {
     <button class="btn" onClick=${() => startRun('pr')}>Start the race</button></div>`;
 }
 
+function KiloCard({ ver, bump }) {
+  const F = SEXN() === 'F', D = kiloDist(), T = kiloTarget(D);
+  const pm = useMemo(() => { RHO = airDensity(); return kiloPmaxFor(T, D, S.kilo.aero !== false); }, [ver]);
+  const opts = [{ id: 'target', label: 'Target ' + fmt(T, 2) }].concat(LEVEL_IDS.map(L => ({ id: L, label: LEVEL_NAME[L] + ' ' + fmt(KILO_T[SEXN()][D][L], 2) })));
+  return html`<div class="card ev"><h2>${D === 1000 ? sexWord() + '\'s kilo' : sexWord() + '\'s ' + D + ' m time trial'}</h2>
+    <p>From the gate with the 20 s clock: out of the saddle until you're spinning, then seated${S.kilo.aero !== false ? ' on the extensions' : ''} to the line. ${F ? 'Women race the 500 m at championships; the 1 km is here too.' : 'Men race the 1 km; the 500 m is here for training.'}</p>
+    <div class="grid2"><label class="f"><span>Distance</span><select value=${D} onChange=${e => { S.kilo.dist = +e.target.value; S.kilo.target = 0; saveSettings(); bump(); }}><option value="1000">1 km (4 laps)</option><option value="500">500 m (2 laps)</option></select></label>
+      <label class="f"><span>Your target (s)</span><input type="number" step="0.1" value=${fmt(T, 2)} onChange=${e => { S.kilo.target = +e.target.value || 0; S.kilo.dist = D; saveSettings(); bump(); }}/></label></div>
+    <${Check} checked=${S.kilo.aero !== false} onChange=${v => { S.kilo.aero = v; saveSettings(); bump(); }}>Aero extensions once seated (uses your aero CdA ${fmt(S.rider.cdaAero || S.rider.cdaSeated * 0.9, 3)})</${Check}>
+    <div class="plan"><div><span>Peak power for ${fmt(T, 2)}</span><b>${Math.round(pm)} W</b></div><div><span>Your profile peak</span><b>${Math.round(S.rider.pMax)} W</b></div></div>
+    <h4>Ghosts</h4><${GhostPick} ev="kilo" options=${opts}/>
+    <button class="btn" onClick=${() => startRun('kilo')}>Into the gate</button></div>`;
+}
+function BunchCard({ type, bump }) {
+  const F = SEXN() === 'F', C = S[type], full = { pr: F ? 25 : 40, scr: F ? 10 : 15 }[type], d = C.dist;
+  const km = type === 'elim' ? null : d === 'full' ? full : d === 'half' ? full / 2 : +d;
+  const pace = Math.round(C.level === 'mixed' ? LEVEL_IDS.reduce((a, L) => a + lv(L).pack, 0) / 4 : lv(C.level).pack);
+  const blurb = {
+    pr: 'A sprint every 10 laps: 5-3-2-1 points, double on the final sprint. Lapping the bunch is +20, getting lapped is −20. Championship distance is ' + full + ' km.',
+    scr: 'First across the line wins. Gain a lap and you beat everyone still on the lead lap. Championship distance is ' + full + ' km.',
+    elim: 'After 4 laps, the last rider across the line every 2 laps is pulled until one is left. Stay out of the back on every second lap.'
+  }[type];
+  return html`<div class="card ev"><h2>${sexWord()}'s ${{ pr: 'points race', scr: 'scratch race', elim: 'elimination' }[type]}</h2>
+    <p>${blurb} The bunch breathes: it strings out when the pace goes up, spreads across the track when it eases, and riders move up the outside, swing off the front and attack. The AI riders have their own engines (critical power and W'), so a weaker rider in a mixed field can get dropped. To pass, push harder than the wheel in front and the app takes you round.</p>
+    <div class="grid2"><${LevelSelect} label="Field" mixed=${true} value=${C.level} onChange=${v => { C.level = v; saveSettings(); bump(); }}/>
+      ${type === 'elim' ? null : html`<label class="f"><span>Distance</span><select value=${d} onChange=${e => { C.dist = e.target.value; saveSettings(); bump(); }}>
+        <option value="full">Championship · ${full} km (${full * 4} laps)</option><option value="half">Half · ${full / 2} km</option>${type === 'pr' ? html`<option value="10">10 km (40 laps)</option>` : null}<option value="5">5 km (20 laps)</option></select></label>`}</div>
+    <${Num} key=${type + 'f'} path=${type + '.field'} label="AI riders in the field" step="1" onChange=${bump}/>
+    <div class="plan">${type === 'pr' ? html`<div><span>Sprints</span><b>${Math.round(km * 4 / 10)}</b></div>` : type === 'elim' ? html`<div><span>Race length</span><b>${4 + 2 * clamp(Math.round(C.field), 3, 19)} laps</b></div>` : html`<div><span>Laps</span><b>${km * 4}</b></div>`}<div><span>Bunch pace</span><b>~${pace} km/h</b></div></div>
+    <button class="btn" onClick=${() => startRun(type)}>Start the race</button></div>`;
+}
+function SSCard({ bump }) {
+  return html`<div class="card ev"><h2>Standing start drill</h2><p>The gate, the 20 s clock and the beeps, then a flat-out effort to the line. A national-level ghost rides alongside.</p>
+    <label class="f"><span>Distance</span><select value=${S.train.ssDist} onChange=${e => { S.train.ssDist = +e.target.value; saveSettings(); bump(); }}><option value="125">125 m (half lap)</option><option value="250">250 m (1 lap)</option><option value="500">500 m (2 laps)</option></select></label>
+    <button class="btn" onClick=${() => startRun('ss')}>Into the gate</button></div>`;
+}
+function FreeCard({ bump }) {
+  const lanes = [[0.15, 'Black line'], [1.1, 'Sprinter\'s lane'], [2.6, 'Above the blue'], [6.0, 'At the rail']];
+  return html`<div class="card ev"><h2>Free ride · take a lap</h2><p>No race, no clock to beat. Ride round as long as you like at whatever effort you like. Every lap is timed from the finish line, and your best lap is called out. Press Esc or Finish to end the session and save it.</p>
+    <div class="seg">${lanes.map(([y, n]) => html`<button key=${n} class=${Math.abs(S.train.lane - y) < 0.1 ? 'on' : ''} onClick=${() => { S.train.lane = y; saveSettings(); bump(); }}>${n}</button>`)}</div>
+    <div style=${{ height: '10px' }}></div><button class="btn" onClick=${() => startRun('free')}>Start riding</button></div>`;
+}
+function ProfileCard({ ver, bump }) {
+  const R = S.rider, L = S.look || (S.look = {}), fileRef = useRef(null), [open, setOpen] = useState(!!S.ui.profileOpen), [msg, setMsg] = useState('');
+  const tog = () => { S.ui.profileOpen = !open; saveSettings(); setOpen(!open); };
+  const setL = (k, v) => { L[k] = v; saveSettings(); bump(); };
+  const sw = (arr, k) => arr.map((c, i) => html`<button key=${k + i} class=${'sw' + ((L[k] ?? 0) % arr.length === i ? ' on' : '')} style=${{ background: '#' + (c.main ?? c).toString(16).padStart(6, '0') }} title=${c.n || ''} onClick=${() => setL(k, i)}></button>`);
+  const exportP = () => { const ok = downloadText((L.name || 'rider').replace(/[^\w]+/g, '_') + '_profile.json', JSON.stringify({ factorsProfile: 1, name: L.name, rider: R, look: L }, null, 1), 'application/json'); setMsg(ok ? 'Profile saved. Load it on any computer.' : 'Download blocked here.'); };
+  const importP = f => f.text().then(t => { try { const p = JSON.parse(t); if (!p.rider) throw 0; Object.assign(S.rider, p.rider); Object.assign(S.look, p.look || {}); saveSettings(); RHO = airDensity(); bump(); setMsg('Loaded ' + (p.name || 'profile') + '.'); } catch (e) { setMsg('That file is not a Factors sims profile.'); } });
+  return html`<div class="card profile">
+    <div class="phead" onClick=${tog}><b>Rider profile</b><span>${L.name || 'You'} · ${fmt(R.massKg, 1)} kg · CdA ${fmt(R.cdaSeated, 3)} seated / ${fmt(R.cdaStanding, 3)} standing / ${fmt(R.cdaAero || R.cdaSeated * 0.9, 3)} aero · ${R.ring}×${R.cog} (${fmt(inchesOf(myRatio()), 1)}") · peak ${Math.round(R.pMax)} W</span><em>${open ? 'Close' : 'Edit'}</em></div>
+    ${open ? html`<div class="pbody" key=${'p' + ver}>
+      <div class="note">Your profile lives in this browser only and is used by every event: predictions, the demo rider, the physics and the trainer. Each saved ride records the profile it was ridden with. Anyone else opening the site has their own.</div>
+      <div class="grid3"><label class="f"><span>Name</span><input value=${L.name || ''} onInput=${e => { L.name = e.target.value; saveSettings(); }}/></label>
+        <${Num} path="rider.massKg" label="Rider mass (kg)" step="0.5" onChange=${bump}/><${Num} path="rider.bikeKg" label="Bike mass (kg)" step="0.1" onChange=${bump}/>
+        <${Num} path="rider.cdaSeated" label="CdA seated (drops)" step="0.005" onChange=${bump}/><${Num} path="rider.cdaStanding" label="CdA standing" step="0.005" onChange=${bump}/><${Num} path="rider.cdaAero" label="CdA aero (extensions)" step="0.005" onChange=${bump}/>
+        <${Num} path="rider.ring" label="Chainring" onChange=${bump}/><${Num} path="rider.cog" label="Cog" onChange=${bump}/><${Num} path="rider.pMax" label="Peak power (W)" step="25" onChange=${bump}/>
+        <${Num} path="rider.cOpt" label="Cadence at peak (rpm)" step="5" onChange=${bump}/><${Num} path="rider.crr" label="Crr" step="0.0001" onChange=${bump}/><${Num} path="rider.torqueNm" label="Peak crank torque (Nm)" step="10" onChange=${bump}/></div>
+      <h4>Your look</h4>
+      <div class="looks"><span>Kit</span><div>${sw(KITS, 'kit')}</div><span>Skin tone</span><div>${sw(SKINS, 'skin')}</div>
+        <span>Build</span><div class="seg">${[['M', 'Male'], ['F', 'Female']].map(([k, n]) => html`<button key=${k} class=${(L.body || 'M') === k ? 'on' : ''} onClick=${() => setL('body', k)}>${n}</button>`)}</div>
+        ${L.body === 'F' ? html`<span>Hair</span><div>${sw(HAIRS, 'hair')}</div>` : null}</div>
+      <div class="row-btns" style=${{ marginTop: '10px' }}><button class="btn alt" onClick=${exportP}>Save profile file</button><button class="btn alt" onClick=${() => fileRef.current.click()}>Load profile file</button>
+        <input type="file" accept=".json" ref=${fileRef} style=${{ display: 'none' }} onChange=${e => e.target.files[0] && importP(e.target.files[0])}/></div><div class="note">${msg}</div>
+    </div>` : null}</div>`;
+}
 function SettingsDrawer({ open, close, bump }) {
   if (!open) return null;
   return html`<div class="drawer"><div class="dhead"><h2>Settings</h2><button class="btn alt" onClick=${close}>Close</button></div>
@@ -1496,7 +1767,7 @@ function HUD() {
   const laneP = clamp((me.y + 0.2) / 7.2, 0, 1);
   return html`<div class="hud">
     <div class="box top"><div class="ev">${RUN.label}</div><div class="clock">${h.main}</div><div class="sub">${h.sub}</div>
-      <div class="meta"><span>Lap ${h.lap}</span><span>${h.remaining.toFixed(0)} m left</span>${h.delta != null ? html`<span class=${h.delta <= 0 ? 'good' : 'bad'}>${(h.delta > 0 ? '+' : '') + fmt(h.delta, 2)} s ${h.deltaName ? 'vs ' + h.deltaName : ''}</span>` : null}</div></div>
+      <div class="meta"><span>Lap ${h.lap}</span>${h.remaining != null ? html`<span>${h.remaining.toFixed(0)} m left</span>` : null}${h.delta != null ? html`<span class=${h.delta <= 0 ? 'good' : 'bad'}>${(h.delta > 0 ? '+' : '') + fmt(h.delta, 2)} s ${h.deltaName ? 'vs ' + h.deltaName : ''}</span>` : null}</div></div>
     <div class="box left">
       <div><span class="big">${fmt(me.v * 3.6, 1)}</span><span class="unit">km/h</span></div>
       <div class="r"><span>Power</span><b>${Math.round(P)} W</b></div><div class="r"><span>3 s</span><b>${Math.round(p3)} W</b></div>
@@ -1515,7 +1786,7 @@ function HUD() {
     <div class="box bottom">
       <div class="seg">${[['fp', 'First person'], ['follow', 'Follow'], ['iso', 'Isometric'], ['top', 'Top-down']].map(([k, l]) => html`<button key=${k} class=${RUN.view === k ? 'on' : ''} onClick=${() => { RUN.view = k; S.ui.view = k; saveSettings(); }}>${l}</button>`)}</div>
       ${live ? html`<span class="note">Trainer: ${Math.round(BLE.power)} W</span>` : html`<span class="wattctl"><span class="note">${RUN.bot ? 'Demo rider' : 'Keyboard watts'}</span><input type="range" min="0" max="2500" step="25" value=${RUN.bot ? Math.round(P) : RUN.manualW} onInput=${e => { RUN.bot = false; RUN.manualW = +e.target.value; }}/><b>${Math.round(RUN.bot ? P : RUN.manualW)} W</b></span>`}
-      <button class="btn alt" onClick=${stopRun}>End (Esc)</button></div>
+      <button class="btn alt" onClick=${endRide}>${RUN.cur && RUN.cur.endless ? 'Finish (Esc)' : 'End (Esc)'}</button></div>
   </div>`;
 }
 
@@ -1526,11 +1797,15 @@ function Results({ onClose }) {
   const segS = s.filter(q => q.dist >= from - 1 && q.dist <= (to === Infinity ? 1e9 : to + 1));
   const MM = [1, 5, 10, 15, 20, 30].map(k => [k, mmp(segS.length ? segS : s, k)]);
   const ps = postureSplit(segS.length ? segS : s);
-  const half = splitTable(s, 125, /^f[12]00$/.test(r.event) ? s[0] ? s[0].dist : 0 : from, to), full = splitTable(s, 250, /^f[12]00$/.test(r.event) ? s[0] ? s[0].dist : 0 : from, to);
+  const half = splitTable(s, 125, /^f(100|200|250)$/.test(r.event) ? s[0] ? s[0].dist : 0 : from, to), full = splitTable(s, 250, /^f(100|200|250)$/.test(r.event) ? s[0] ? s[0].dist : 0 : from, to);
   let head = '', sub = '';
-  if (/^f[12]00$/.test(r.event)) { const C = S[r.event]; head = fmt(r.time, 3); sub = `${(r.time - C.target >= 0 ? '+' : '') + fmt(r.time - C.target, 3)} vs target · ${(r.time - C.pb >= 0 ? '+' : '') + fmt(r.time - C.pb, 3)} vs PB · splits ${fmt(r.splits[0], 2)} / ${fmt(r.splits[1] - r.splits[0], 2)} · line speed ${fmt(r.vEntry * 3.6, 1)} km/h`; }
+  if (/^f(100|200|250)$/.test(r.event)) { const C = S[r.event]; head = fmt(r.time, 3); sub = `${(r.time - C.target >= 0 ? '+' : '') + fmt(r.time - C.target, 3)} vs target · ${(r.time - C.pb >= 0 ? '+' : '') + fmt(r.time - C.pb, 3)} vs PB · splits ${fmt(r.splits[0], 2)} / ${fmt(r.splits[1] - r.splits[0], 2)} · line speed ${fmt(r.vEntry * 3.6, 1)} km/h`; }
   if (r.event === 'ts') { const laps = r.laps.map((t, i) => t - (i ? r.laps[i - 1] : 0)); head = fmt(r.time, 3); sub = 'Team time · laps ' + laps.map((x, i) => TS_POS[i] + (i === r.myIdx ? ' (you) ' : ' ') + fmt(x, 3)).join(' · ') + (r.squadLaps ? ' · squad ' + r.squadLaps.map(x => fmt(x, 2)).join(' / ') : ''); }
   if (r.event === 'ip') { head = mss(r.time); sub = (r.place ? (r.place === 1 ? 'Won the heat' : 'Lost the heat') + ' · ' : '') + (r.caught ? (r.caught === 'you' ? 'you caught your opponent · ' : 'you were caught · ') : '') + r.order.map((o, i) => (i + 1) + '. ' + o.name + ' ' + mss(o.t)).join(' · ') + ' · laps ' + r.laps.map((t, i) => fmt(t - (i ? r.laps[i - 1] : 0), 2)).join(' '); }
+  if (r.event === 'kilo' || r.event === 'ss') { head = fmt(r.time, 3); sub = (r.splits || []).map(([d, t]) => d + ' ' + fmt(t, 2)).join(' · '); }
+  if (r.event === 'free') { head = r.laps.length + ' laps'; sub = (r.best ? 'Best lap ' + fmt(r.best, 2) + ' s (' + fmt(TR.L / r.best * 3.6, 1) + ' km/h) · ' : '') + 'laps ' + r.laps.slice(0, 30).map(t => fmt(t, 2)).join(' '); }
+  if (r.event === 'scr') { head = 'P' + r.place + (r.laps ? ' · ' + (r.laps > 0 ? '+' : '') + r.laps + ' lap' : ''); sub = r.order.slice(0, 8).map((o, i) => (i + 1) + '. ' + o.name + (o.laps ? ' (' + (o.laps > 0 ? '+' : '') + o.laps + ' lap)' : '')).join(' · '); }
+  if (r.event === 'elim') { head = r.place === 1 ? 'WINNER' : 'P' + r.place; sub = r.order.slice(0, 10).map((o, i) => (i + 1) + '. ' + o.name).join(' · '); }
   if (r.event === 'pr') { head = 'P' + r.place + ' · ' + r.points + ' pts'; sub = r.order.slice(0, 8).map((o, i) => (i + 1) + '. ' + o.name + ' ' + o.pts + (o.laps ? ' (' + (o.laps > 0 ? '+' : '') + o.laps + ' lap)' : '')).join(' · '); }
   if (r.event === 'keirin') { head = r.dq ? 'DQ' : 'P' + r.place; sub = (r.dq ? r.dq + ' · ' : '') + 'Finish ' + fmt(r.time, 3) + ' · ' + r.order.map((o, i) => (i + 1) + '. ' + o.name + ' ' + fmt(o.t, 2)).join(' · '); }
   const base = (r.label || r.title).replace(/[^\w]+/g, '_') + '_' + new Date(r.startMs).toISOString().slice(0, 16).replace(/[:T]/g, '-');
@@ -1543,32 +1818,51 @@ function Results({ onClose }) {
       ${half.map((x, i) => html`<tr key=${'h' + i}><td>${Math.round(x.from)}–${Math.round(x.to)} m</td><td>${fmt(x.time, 3)}</td><td>${fmt(x.kmh, 1)} km/h</td><td>${Math.round(x.watts)} W</td><td>${Math.round(x.cad)} rpm</td></tr>`)}
       ${full.map((x, i) => html`<tr key=${'f' + i} class="lapr"><td>Lap ${i + 1} (${Math.round(x.from)}–${Math.round(x.to)} m)</td><td>${fmt(x.time, 3)}</td><td>${fmt(x.kmh, 1)} km/h</td><td>${Math.round(x.watts)} W</td><td>${Math.round(x.cad)} rpm</td></tr>`)}</table></div>
     <div class="row-btns" style=${{ marginTop: '12px' }}>
+      <button class="btn big" onClick=${() => { const ok = downloadBytes(base + '.fit', toFIT(ride)); if (ok) markSaved('fit'); setMsg(ok ? 'Ride file saved (.FIT, 1 Hz). Upload it to Strava, TrainingPeaks or Garmin.' : 'Download blocked here. Open the site in Chrome.'); }}>Save ride file (.FIT)</button>
+      <button class="btn alt" onClick=${() => { const ok = downloadText(base + '.tcx', toTCX(ride), 'application/vnd.garmin.tcx+xml'); if (ok) markSaved('tcx'); setMsg(ok ? 'TCX saved (10 Hz).' : 'Download blocked here.'); }}>.TCX</button>
+      <button class="btn alt" onClick=${() => { const ok = downloadText(base + '.csv', toCSV(ride), 'text/csv'); if (ok) markSaved('csv'); setMsg(ok ? 'CSV saved (10 Hz).' : 'Download blocked here.'); }}>.CSV</button>
+      <button class="btn alt" onClick=${() => { const ok = downloadText(base + '_ghost.json', ghostJSON(), 'application/json'); if (ok) markSaved('json'); setMsg(ok ? 'Ghost JSON saved.' : 'Download blocked here.'); }}>Ghost JSON</button>
+    </div>
+    <div class="row-btns" style=${{ marginTop: '8px' }}>
       <input placeholder="Ghost name" value=${name} onInput=${e => setName(e.target.value)} style=${{ width: '180px' }}/>
-      <button class="btn" onClick=${() => setMsg(r.time == null ? 'No finish time to save.' : saveRunAsGhost(name) ? 'Saved as a ghost. Pick it on the event card.' : 'Could not save in this browser.')}>Save run as new ghost</button>
-      <button class="btn alt" onClick=${() => setMsg(downloadBytes(base + '.fit', toFIT(ride)) ? 'FIT saved (1 Hz records).' : 'Download blocked here. Open the file in Chrome.')}>.FIT</button>
-      <button class="btn alt" onClick=${() => setMsg(downloadText(base + '.tcx', toTCX(ride), 'application/vnd.garmin.tcx+xml') ? 'TCX saved (10 Hz).' : 'Download blocked here.')}>.TCX</button>
-      <button class="btn alt" onClick=${() => setMsg(downloadText(base + '.csv', toCSV(ride), 'text/csv') ? 'CSV saved (10 Hz).' : 'Download blocked here.')}>.CSV</button>
-      <button class="btn alt" onClick=${() => setMsg(downloadText(base + '_ghost.json', ghostJSON(), 'application/json') ? 'Ghost JSON saved.' : 'Download blocked here.')}>Ghost JSON</button>
-    </div><div class="note">${msg}</div>
-    <div class="row-btns" style=${{ marginTop: '10px' }}><button class="btn" onClick=${() => { const k = RUN.cur.kind, f3 = RUN.cur.final3; startRun(k, { final3: f3 }); }}>Go again</button><button class="btn alt" onClick=${onClose}>Menu</button></div>
+      <button class="btn alt" onClick=${() => { const ok = r.time != null && saveRunAsGhost(name); if (ok) markSaved('ghost'); setMsg(r.time == null ? 'No finish time to keep as a ghost.' : ok ? 'Kept as a ghost in this browser. Pick it on the event card.' : 'Could not save in this browser.'); }}>Keep as a ghost</button>
+    </div><div class="note">${r.saved ? html`<b style=${{ color: '#4ade80' }}>✓ Saved.</b> ` : html`<b style=${{ color: '#ffc93c' }}>Not saved yet.</b> `}${msg} Ridden with ${fmt(r.profile ? r.profile.massKg : S.rider.massKg, 1)} kg · CdA ${fmt(r.profile ? r.profile.cdaSeated : S.rider.cdaSeated, 3)} · ${fmt(inchesOf(myRatio()), 1)}".</div>
+    <div class="row-btns" style=${{ marginTop: '10px' }}><button class="btn" onClick=${() => guardExit(() => { const o = r.startOpts || { kind: RUN.cur.kind }; startRun(o.kind, o); })}>Go again</button><button class="btn alt" onClick=${() => guardExit(onClose)}>Menu</button></div>
   </div></div>`;
 }
 
+/* ---------------- "exit without saving?" ---------------- */
+let guardSet = null;
+function guardExit(go) { if (needsSave()) guardSet && guardSet({ go }); else go(); }
+function ExitGuard() {
+  const [g, setG] = useState(null); guardSet = setG; if (!g) return null;
+  const r = RUN.result, base = r ? (r.label || r.title).replace(/[^\w]+/g, '_') + '_' + new Date(r.startMs).toISOString().slice(0, 16).replace(/[:T]/g, '-') : 'ride';
+  return html`<div class="modal top"><div class="card mcard small">
+    <h2>Exit without saving?</h2><p>This ride hasn't been saved. Once you leave this screen it's gone (only a one-line summary stays in your history).</p>
+    <div class="row-btns"><button class="btn big" onClick=${() => { if (downloadBytes(base + '.fit', toFIT({ samples: r.samples, startMs: r.startMs, label: r.label }))) markSaved('fit'); const go = g.go; setG(null); go(); }}>Save .FIT and continue</button>
+      <button class="btn alt" onClick=${() => { const go = g.go; setG(null); go(); }}>Exit without saving</button>
+      <button class="btn alt" onClick=${() => setG(null)}>Cancel</button></div></div></div>`;
+}
+
 /* ---------------- app ---------------- */
-const SPRINT_EVS = [['f200', 'Flying 200'], ['f100', 'Flying 100'], ['ts', 'Team sprint'], ['keirin', 'Keirin']];
-const END_EVS = [['ip', 'Individual pursuit'], ['pr', 'Points race']];
+const SPRINT_EVS = [['f200', 'Flying 200'], ['f100', 'Flying 100'], ['kilo', 'Kilo / 500 m'], ['ts', 'Team sprint'], ['keirin', 'Keirin']];
+const END_EVS = [['ip', 'Individual pursuit'], ['pr', 'Points race'], ['scr', 'Scratch'], ['elim', 'Elimination']];
+const TRAIN_EVS = [['free', 'Free ride (take a lap)'], ['f250', 'Flying lap'], ['ss', 'Standing start']];
+const TAB_EVS = { sprint: SPRINT_EVS, endurance: END_EVS, training: TRAIN_EVS }, TAB_KEY = { sprint: 'sprintEv', endurance: 'endEv', training: 'trainEv' };
 function EventPicker({ ver, bump }) {
-  const U = S.ui, tab = U.tab || 'sprint', evs = tab === 'sprint' ? SPRINT_EVS : END_EVS, cur = tab === 'sprint' ? (U.sprintEv || 'f200') : (U.endEv || 'ip');
+  const U = S.ui, tab = U.tab || 'sprint', evs = TAB_EVS[tab], cur = U[TAB_KEY[tab]] || evs[0][0];
   const set = (k, v) => { U[k] = v; saveSettings(); bump(); };
   return html`<div class="picker">
     <div class="tabs">
-      <div class="seg big">${[['sprint', 'Sprint'], ['endurance', 'Endurance']].map(([k, n]) => html`<button key=${k} class=${tab === k ? 'on' : ''} onClick=${() => set('tab', k)}>${n}</button>`)}</div>
+      <div class="seg big">${[['sprint', 'Sprint'], ['endurance', 'Endurance'], ['training', 'Training']].map(([k, n]) => html`<button key=${k} class=${tab === k ? 'on' : ''} onClick=${() => set('tab', k)}>${n}</button>`)}</div>
       <div class="seg sex">${[['M', 'Men'], ['F', 'Women']].map(([k, n]) => html`<button key=${k} class=${SEXN() === k ? 'on' : ''} onClick=${() => { S.sex = k; applyTSLevels(); bump(); }}>${n}</button>`)}</div>
     </div>
-    <div class="seg evs">${evs.map(([k, n]) => html`<button key=${k} class=${cur === k ? 'on' : ''} onClick=${() => set(tab === 'sprint' ? 'sprintEv' : 'endEv', k)}>${n}</button>`)}</div>
+    <div class="seg evs">${evs.map(([k, n]) => html`<button key=${k} class=${cur === k ? 'on' : ''} onClick=${() => set(TAB_KEY[tab], k)}>${n}</button>`)}</div>
     <div class="cards one">${
       cur === 'f200' ? html`<${F200Card} ver=${ver} bump=${bump}/>` : cur === 'f100' ? html`<${F200Card} k="f100" ver=${ver} bump=${bump}/>` : cur === 'ts' ? html`<${TSCard} ver=${ver} bump=${bump}/>` :
-      cur === 'keirin' ? html`<${KeirinCard} bump=${bump}/>` : cur === 'ip' ? html`<${IPCard} ver=${ver} bump=${bump}/>` : html`<${PRCard} bump=${bump}/>`}</div>
+      cur === 'keirin' ? html`<${KeirinCard} bump=${bump}/>` : cur === 'ip' ? html`<${IPCard} ver=${ver} bump=${bump}/>` : cur === 'kilo' ? html`<${KiloCard} ver=${ver} bump=${bump}/>` :
+      cur === 'pr' || cur === 'scr' || cur === 'elim' ? html`<${BunchCard} type=${cur} bump=${bump}/>` : cur === 'f250' ? html`<${F200Card} k="f250" ver=${ver} bump=${bump}/>` :
+      cur === 'ss' ? html`<${SSCard} bump=${bump}/>` : html`<${FreeCard} bump=${bump}/>`}</div>
   </div>`;
 }
 
@@ -1581,11 +1875,13 @@ function App() {
     ${riding ? html`<${HUD}/>` : html`<div class="home"><div class="wrap">
       <div class="brand"><h1>FACTORS<span></span>SIMS</h1><p>Velodrome lab: sprint and endurance events on a UCI 250 m track (R 23.5 m, ${TRACK_CFG.bendBankDeg}° bends, ${TRACK_CFG.straightBankDeg}° straights). Physics run at 60 Hz with banking energy exchange, centre-of-mass path, posture CdA and drafting.</p><button class="btn alt" onClick=${() => setDrawer(true)}>Settings & ghosts</button></div>
       <${Connection} bump=${bump}/>
+      <${ProfileCard} ver=${ver} bump=${bump}/>
       <${EventPicker} ver=${ver} bump=${bump}/>
       <${Presets}/>
     </div></div>`}
     <${SettingsDrawer} open=${drawer && !riding} close=${() => setDrawer(false)} bump=${bump}/>
     ${RUN.result ? html`<${Results} onClose=${() => { stopRun(); }}/>` : null}
+    <${ExitGuard}/>
   </div>`;
 }
 ReactDOM.createRoot(document.getElementById('ui')).render(html`<${App}/>`);
@@ -1605,10 +1901,11 @@ window.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
   if (!RUN.cur) return;
   const k = e.key; let d = 0;
+  if (k === 'Escape' && RUN.result) { guardExit(stopRun); return; }
   if (k === 'w' || k === 'W') d = 25; if (k === 's' || k === 'S') d = -25; if (k === 'ArrowUp') d = 100; if (k === 'ArrowDown') d = -100;
   if (d) { e.preventDefault(); if (RUN.bot) { RUN.manualW = Math.round(RUN.lastP / 25) * 25; RUN.bot = false; } RUN.manualW = clamp(RUN.manualW + d, 0, 2500); }
   if (k === 'v' || k === 'V') { const vs = ['fp', 'follow', 'iso', 'top']; RUN.view = vs[(vs.indexOf(RUN.view) + 1) % 4]; }
-  if (k === 'Escape') stopRun();
+  if (k === 'Escape') endRide();
 });
 window.__BL = { FP, RUN, S, startRun, planF200, planTeam, pMaxFor, GhostStore, toFIT, toTCX, toCSV, mmp, splitTable, saveRunAsGhost };
 

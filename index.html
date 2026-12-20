@@ -44,6 +44,7 @@ textarea{width:100%;background:#0f141d;border:1px solid var(--line);border-radiu
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#555;margin-right:6px}.dot.ok{background:var(--green)}
 .live{font:700 24px "Barlow Condensed",sans-serif}
 details summary{cursor:pointer;color:var(--cyan);margin:6px 0}
+.picker{margin:14px 0}.tabs{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.seg.big button{font-size:22px;padding:8px 22px;min-height:48px}.seg.sex button.on{background:linear-gradient(90deg,#ff3d9a,#a66bff);color:#fff;border-color:transparent}.seg.evs{margin-bottom:12px}.seg.evs button{font-size:18px;padding:8px 16px}.cards.one{grid-template-columns:minmax(0,760px)}.card.demo summary{font-weight:700;font-size:17px}.card.demo{margin-top:14px}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);overflow:auto;background:#0f141d;border-left:1px solid var(--line);padding:18px;z-index:20}
 .dhead{display:flex;justify-content:space-between;align-items:center}
 /* HUD */
@@ -132,12 +133,15 @@ const DEFAULTS = {
   ts: {
     role: 'P1', sitCad: 140,
     team: { P1: { inch: 94, lap: 18.9 }, P2: { inch: 106, lap: 14.0 }, P3: { inch: 112, lap: 14.5 } },
-    squad: 'bench', bench: [17.60, 13.20, 13.60]
+    squad: 'bench', bench: [18.30, 13.20, 13.30], level: 'national', mateLevel: 'national'
   },
   keirin: { level: 'national', userJump: 250 },
-  ghostSel: { f200: ['target', 'pbtime', 'lv10.00'], f100: ['target', 'pbtime', 'lv10.00'], ts: ['bench'], keirin: [] },
+  ip: { level: 'national', target: 270 },
+  pr: { level: 'national', dist: '10', field: 11 },
+  sex: 'M',
+  ghostSel: { f200: ['target', 'pbtime', 'intl'], f100: ['target', 'pbtime', 'intl'], ip: ['schedule'], ts: ['bench'], keirin: [] },
   trainer: { control: true },
-  ui: { view: 'fp', voice: true }
+  ui: { view: 'fp', voice: true, tab: 'sprint', sprintEv: 'f200', endEv: 'ip' }
 };
 
 const S = (() => {
@@ -166,6 +170,50 @@ let RHO = airDensity();
 function gearRatio(ring, cog, inchesOverride) { return inchesOverride > 0 ? inchesOverride / 27 : ring / cog; }
 function myRatio() { return gearRatio(S.rider.ring, S.rider.cog, S.rider.inchesOverride); }
 const inchesOf = ratio => ratio * 27;
+
+</script>
+<script>
+/* =====================================================================
+   01b · MEN / WOMEN LEVEL TABLES — provincial, national, international, world class
+   Reference marks: men's TS WR 40.949 (NED, Paris 2024), women's TS WR 45.186 (GBR, Paris 2024),
+   men's 4 km IP WR 3:59.153 (Milan, 2024), women's 4 km IP WR 4:19.461 (Knight, 2026; distance 4 km since 2025).
+   Keirin derny: men 30 → 50 km/h, women 25 → 45 km/h. Points race: men 40 km, women 25 km, sprint every 10 laps.
+   ===================================================================== */
+const LEVEL_IDS = ['provincial', 'national', 'international', 'world'];
+const LEVEL_NAME = { provincial: 'Provincial', national: 'National', international: 'International', world: 'World class', mixed: 'Mixed field' };
+const LEVEL_TAG = { provincial: 'PROV', national: 'NAT', international: 'INT', world: 'WC' };
+const LV = {
+  M: {
+    provincial:    { kPmax: [1250, 1450], mass: [78, 88], ts: [19.20, 14.00, 14.30], tsInch: [92, 106, 110], ip: 285, cpWkg: 4.3, prPmax: 1100, pack: 44 },
+    national:      { kPmax: [1600, 1850], mass: [80, 90], ts: [18.30, 13.20, 13.30], tsInch: [96, 112, 116], ip: 265, cpWkg: 4.8, prPmax: 1250, pack: 47 },
+    international: { kPmax: [1850, 2100], mass: [82, 92], ts: [17.60, 12.60, 12.60], tsInch: [100, 118, 120], ip: 252, cpWkg: 5.2, prPmax: 1400, pack: 50 },
+    world:         { kPmax: [2050, 2350], mass: [84, 94], ts: [17.10, 12.20, 11.95], tsInch: [104, 124, 126], ip: 243, cpWkg: 5.6, prPmax: 1500, pack: 52 }
+  },
+  F: {
+    provincial:    { kPmax: [820, 980], mass: [62, 70], ts: [21.00, 15.30, 15.60], tsInch: [86, 100, 104], ip: 315, cpWkg: 3.7, prPmax: 750, pack: 39 },
+    national:      { kPmax: [1000, 1200], mass: [64, 72], ts: [20.00, 14.50, 14.70], tsInch: [90, 104, 108], ip: 295, cpWkg: 4.1, prPmax: 850, pack: 42 },
+    international: { kPmax: [1150, 1350], mass: [66, 74], ts: [19.30, 13.80, 13.90], tsInch: [94, 110, 112], ip: 280, cpWkg: 4.5, prPmax: 950, pack: 45 },
+    world:         { kPmax: [1300, 1550], mass: [68, 76], ts: [18.75, 13.30, 13.25], tsInch: [98, 116, 118], ip: 268, cpWkg: 4.9, prPmax: 1050, pack: 47 }
+  }
+};
+const SEXN = () => (S.sex === 'F' ? 'F' : 'M');
+const sexWord = () => (SEXN() === 'F' ? 'Women' : 'Men');
+const lv = (id, sex = SEXN()) => LV[sex][id] || LV[sex].national;
+// a field of n riders: one level, or a mix of all four
+function fieldLevels(choice, n) {
+  if (choice !== 'mixed') return Array.from({ length: n }, () => choice);
+  const out = []; for (let i = 0; i < n; i++) out.push(LEVEL_IDS[i % 4]); return out.sort(() => Math.random() - 0.5);
+}
+const rnd = (a, b) => a + (b - a) * Math.random();
+// physical make-up of an AI rider for the chosen sex
+function botBody(sex) { return sex === 'F' ? { cdaSeat: 0.175, cdaStand: 0.235, cda: 0.175 } : { cdaSeat: 0.195, cdaStand: 0.26, cda: 0.195 }; }
+// flying 200 reference levels per sex (flying 100 levels are derived from these)
+const F200_LEVELS_BY = {
+  M: [{ id: 'wr', t: 9.10, label: 'World record pace' }, { id: 'world', t: 9.60, label: 'World class' }, { id: 'intl', t: 10.00, label: 'International' },
+      { id: 'nat', t: 10.40, label: 'National' }, { id: 'prov', t: 11.00, label: 'Provincial' }, { id: 'club', t: 11.60, label: 'Club' }],
+  F: [{ id: 'wr', t: 10.15, label: 'World record pace' }, { id: 'world', t: 10.50, label: 'World class' }, { id: 'intl', t: 10.95, label: 'International' },
+      { id: 'nat', t: 11.45, label: 'National' }, { id: 'prov', t: 12.10, label: 'Provincial' }, { id: 'club', t: 12.80, label: 'Club' }]
+};
 
 </script>
 <script>
@@ -249,11 +297,12 @@ function physStep(r, P, dt) {
 }
 
 /* ---- drafting: 30–38% CdA reduction inside 0.2–0.6 m, fading to nothing by ~3 m, needs lateral overlap ---- */
+const wrapD = d => d - TR.L * Math.round(d / TR.L);
 function draftFactor(r, others) {
   const D = PHYS.draft; let best = 0;
   for (const o of others) {
     if (o === r || o.noDraft || o.gone) continue;
-    const gap = (o.s0 + o.dist) - (r.s0 + r.dist) - (o.len || PHYS.bikeLen);
+    const gap = wrapD((o.s0 + o.dist) - (r.s0 + r.dist)) - (o.len || PHYS.bikeLen);
     if (gap < -0.2 || gap > D.reach) continue;
     const f = gap <= D.full ? 1 : Math.pow(1 - (gap - D.full) / (D.reach - D.full), 1.2);
     const lat = 1 - smooth(D.latFull, D.latNone, Math.abs(o.y - r.y));
@@ -473,7 +522,7 @@ function planF200(k = FK) {
   return { W, dive: o.dive, vr: o.vr, ve: o.ve, pred: o.time, predSplit: o.split, holdP: bisect(p => simTimed(p, FZ / C.target * 1.02), 200, 4000, C.target, false, 30), key: k, Z: FZ };
 }
 function pMaxFor(target, dive, W) { return bisect(pm => simF200({ dive, W, over: { pMax: pm }, dt: 1 / 30 }).time, 600, 4000, target, false, 22); }
-const F200_LEVELS = [
+const F200_LEVELS_OLD = [
   { id: 'lv9.10', t: 9.10, label: 'World record pace' }, { id: 'lv9.60', t: 9.60, label: 'World Cup level' },
   { id: 'lv10.00', t: 10.00, label: 'International' }, { id: 'lv10.30', t: 10.30, label: 'National podium' },
   { id: 'lv11.00', t: 11.00, label: 'Strong club' }, { id: 'lv11.50', t: 11.50, label: 'Club / masters' }];
@@ -500,9 +549,9 @@ function buildF200Ghosts(plan) {
   const add = (name, rel, time) => { if (rel.length > 2) out.push(makeGhost(name, cols[out.length % cols.length], rel, s0, { time, rel: true, syncD: rel[0][1] })); };
   if (sel.includes('target')) add('Target ' + fmt(C.target, 2), scaledGhost(ref, W, dD, C.target), C.target);
   if (sel.includes('pbtime')) add('PB ' + fmt(C.pb, 2), scaledGhost(ref, W, dD, C.pb), C.pb);
-  for (const L of F200_LEVELS) if (sel.includes(L.id)) { const T = lvT(L.t); add(fmt(T, 2) + ' ' + L.label, scaledGhost(ref, W, dD, T), T); }
+  for (const L of F200_LEVELS_BY[SEXN()]) if (sel.includes(L.id)) { const T = lvT(L.t); add(fmt(T, 2) + ' ' + L.label, scaledGhost(ref, W, dD, T), T); }
   if (sel.includes('pb')) { const g = GhostStore.best(FK); if (g) add('Saved PB ' + fmt(g.time, 2), relTraj(g.traj, dD), g.time); }
-  for (const id of sel) { if (id === 'target' || id === 'pb' || id === 'pbtime' || id.startsWith('lv')) continue; const g = GhostStore.all().find(x => x.id === id && x.event === FK); if (!g) continue;
+  for (const id of sel) { if (id === 'target' || id === 'pb' || id === 'pbtime' || id.startsWith('lv') || F200_LEVELS_BY.M.some(L => L.id === id)) continue; const g = GhostStore.all().find(x => x.id === id && x.event === FK); if (!g) continue;
     if (g.watts) { const hz = g.hz || 1; const o = simF200({ dive: plan.dive, W, powerFn: t => g.watts[Math.min(g.watts.length - 1, Math.floor(t * hz))], record: true }); add(g.name, relTraj(o.traj, dD), o.time); }
     else add(g.name, relTraj(g.traj, dD), g.time); }
   out.sort((a, b) => (a.time || 99) - (b.time || 99));
@@ -560,13 +609,16 @@ function makeF200(opts = {}) {
 const TS_POS = ['P1', 'P2', 'P3'];
 const teamRatio = p => S.ts.team[p].inch / 27;
 const p1Profile = (peak, t) => peak * (0.58 + 0.42 * Math.exp(-Math.max(0, t) / 5.5));
-function simLap(v0, P, ratio) { const r = newRider({ s0: TR.pursuitH, v: v0, ratio }); let t = 0; while (r.dist < 250 && t < 40) { physStep(r, P, 1 / 30); t += 1 / 30; } return { t, v: r.v }; }
-function simP1(peak, ratio) { const r = newRider({ s0: TR.pursuitH, ratio, posture: 'standing', cda: S.rider.cdaStanding }); let t = 0; while (r.dist < 250 && t < 40) { if (cadOf(r) >= S.ts.sitCad) r.posture = 'seated'; physStep(r, p1Profile(peak, t - 0.18), 1 / 30); t += 1 / 30; } return { t, v: r.v }; }
-function planTeam(laps, inches) {
+function simLap(v0, P, ratio, body = {}) { const r = newRider(Object.assign({ s0: TR.pursuitH, v: v0, ratio }, body)); let t = 0; while (r.dist < 250 && t < 40) { physStep(r, P, 1 / 30); t += 1 / 30; } return { t, v: r.v }; }
+function simP1(peak, ratio, body = {}) { const r = newRider(Object.assign({ s0: TR.pursuitH, ratio, posture: 'standing', cda: S.rider.cdaStanding }, body, body.cdaStand ? { cda: body.cdaStand } : {})); let t = 0; while (r.dist < 250 && t < 40) { if (cadOf(r) >= S.ts.sitCad) r.posture = 'seated'; physStep(r, p1Profile(peak, t - 0.18), 1 / 30); t += 1 / 30; } return { t, v: r.v }; }
+// AI riders in a team get the chosen sex's body; you keep your own
+function tsBody(levelId) { const pm = lv(levelId || 'national').mass; return Object.assign({ mass: (pm[0] + pm[1]) / 2 + 7.5 }, botBody(SEXN())); }
+function tsBodies(myIdx, levelId) { const b = tsBody(levelId); return [0, 1, 2].map(i => i === myIdx ? {} : b); }
+function planTeam(laps, inches, bodies = [{}, {}, {}]) {
   const rt = inches.map(i => i / 27);
-  const peak1 = bisect(pk => simP1(pk, rt[0]).t, 300, 4000, laps[0], false, 30), s1 = simP1(peak1, rt[0]);
-  const P2 = bisect(P => simLap(s1.v, P, rt[1]).t, 50, 4000, laps[1], false, 28), s2 = simLap(s1.v, P2, rt[1]);
-  const P3 = bisect(P => simLap(s2.v, P, rt[2]).t, 50, 4000, laps[2], false, 28), s3 = simLap(s2.v, P3, rt[2]);
+  const peak1 = bisect(pk => simP1(pk, rt[0], bodies[0]).t, 300, 4000, laps[0], false, 30), s1 = simP1(peak1, rt[0], bodies[0]);
+  const P2 = bisect(P => simLap(s1.v, P, rt[1], bodies[1]).t, 50, 4000, laps[1], false, 28), s2 = simLap(s1.v, P2, rt[1], bodies[1]);
+  const P3 = bisect(P => simLap(s2.v, P, rt[2], bodies[2]).t, 50, 4000, laps[2], false, 28), s3 = simLap(s2.v, P3, rt[2], bodies[2]);
   return { peak1, end1: peak1 * (0.58 + 0.42 * Math.exp(-laps[0] / 5.5)), lapP: [null, P2, P3], vIn: [0, s1.v, s2.v], vEnd: [s1.v, s2.v, s3.v], laps, total: laps[0] + laps[1] + laps[2] };
 }
 function tsLane(run, r) {
@@ -586,7 +638,7 @@ function tsPower(run, r) {
 }
 // ghost squad trajectories (benchmark lap times or a saved team run)
 function simSquad(laps, inches) {
-  const pl = planTeam(laps, inches), rt = inches.map(i => i / 27), team = rt.map((ratio, i) => newRider({ s0: TR.pursuitH, ratio, y: [0.15, 1.0, 1.9][i] }));
+  const B = tsBody(S.ts.level), pl = planTeam(laps, inches, [B, B, B]), rt = inches.map(i => i / 27), team = rt.map((ratio, i) => newRider(Object.assign({ s0: TR.pursuitH, ratio, y: [0.15, 1.0, 1.9][i] }, B)));
   team.forEach((r, i) => { r.idx = i; r.lapEnd = 250 * (i + 1); });
   const fake = { team, plan: pl, t: 0 }, trajs = [[], [], []]; let next = 0, lapT = [null, null, null];
   while (fake.t < 70 && team[2].dist < 760) {
@@ -602,14 +654,14 @@ function makeTS(opts = {}) {
   RHO = airDensity();
   const role = opts.role || S.ts.role, myIdx = TS_POS.indexOf(role);
   const laps = TS_POS.map(p => S.ts.team[p].lap), inches = TS_POS.map(p => S.ts.team[p].inch);
-  const plan = planTeam(laps, inches);
-  const team = TS_POS.map((p, i) => { const r = newRider({ s0: TR.pursuitH, ratio: inches[i] / 27, y: [0.15, 1.0, 1.9][i], lat: 1.0 }); r.yT = r.y;
+  const bodies = tsBodies(myIdx, S.ts.mateLevel), plan = planTeam(laps, inches, bodies);
+  const team = TS_POS.map((p, i) => { const r = newRider(Object.assign({ s0: TR.pursuitH, ratio: inches[i] / 27, y: [0.15, 1.0, 1.9][i], lat: 1.0 }, bodies[i])); r.yT = r.y;
     return Object.assign(r, { idx: i, pos: p, name: p + (i === myIdx ? ' (you)' : ''), color: ['#4fd1ff', '#a78bfa', '#ffc93c'][i], lapEnd: 250 * (i + 1), posture: 'standing' }); });
   const me = team[myIdx];
   if (opts.bot) { me.pMax = Math.max(me.pMax, 1800); }
-  const run = { kind: 'ts', title: 'Team sprint · ' + role, t: -20, phase: 'gate', me, myIdx, team, riders: team, ghosts: [], plan, flags: {}, laps: [null, null, null], cue: null, lapLen: TR.L, totalDist: 750, props: { gate: true } };
+  const run = { kind: 'ts', title: sexWord() + '\'s team sprint · ' + role, t: -20, phase: 'gate', me, myIdx, team, riders: team, ghosts: [], plan, flags: {}, laps: [null, null, null], cue: null, lapLen: TR.L, totalDist: 750, props: { gate: true } };
   // ghost squad
-  if ((S.ghostSel.ts || []).includes('bench')) { const sq = simSquad(S.ts.bench, inches); run.squadLaps = sq.laps; sq.trajs.forEach((tr, i) => run.ghosts.push(makeGhost('Benchmark ' + TS_POS[i], '#e8edf3', tr, TR.pursuitH))); }
+  if ((S.ghostSel.ts || []).includes('bench')) { const sq = simSquad(S.ts.bench, inches); run.squadLaps = sq.laps; sq.trajs.forEach((tr, i) => run.ghosts.push(makeGhost(LEVEL_NAME[S.ts.level || 'national'] + ' squad ' + TS_POS[i], '#e8edf3', tr, TR.pursuitH))); }
   const pbTS = (S.ghostSel.ts || []).includes('pb') ? GhostStore.best('ts') : null;
   if (pbTS && pbTS.team) { run.squadLaps = pbTS.laps; pbTS.team.forEach((tr, i) => run.ghosts.push(makeGhost('PB squad ' + TS_POS[i], '#ffc93c', tr, TR.pursuitH))); }
   setCue(run, myIdx === 0 ? 'IN THE GATE' : 'HELD BY YOUR HOLDER', myIdx === 0 ? 'Front foot at about 2 o\'clock. Out of the saddle, arms locked.' : 'At zero, go and get on ' + TS_POS[myIdx - 1] + '\'s wheel.', '#ffc93c', 4);
@@ -657,7 +709,7 @@ function makeTS(opts = {}) {
         .concat(myIdx === 0 ? [['Plan', Math.round(plan.peak1) + ' → ' + Math.round(plan.end1) + ' W']] : [['Hold on your lap', Math.round(plan.lapP[myIdx]) + ' W']]),
       splits: TS_POS.map((p, i) => [p + (i === myIdx ? ' (you)' : ''), run.laps[i] != null ? run.laps[i] : null, sq && sq[i] != null ? sq[i] : null]) };
   };
-  run.result = () => ({ event: 'ts', title: 'Team sprint · you as ' + role, time: run.final, laps: run.laps, myIdx, squadLaps: run.squadLaps, react: run.react, early: run.early, measureFrom: 0, measureTo: me.lapEnd });
+  run.result = () => ({ event: 'ts', title: sexWord() + '\'s team sprint · you as ' + role, time: run.final, laps: run.laps, myIdx, squadLaps: run.squadLaps, react: run.react, early: run.early, measureFrom: 0, measureTo: me.lapEnd });
   return run;
 }
 
@@ -669,13 +721,13 @@ const KEIRIN_ARCH = [
   { name: 'Sprinter', style: 'sprinter', jump: 215, color: '#ffd36b' },
   { name: 'Steady', style: 'steady', jump: 320, color: '#8ef0a6' }
 ];
-const LEVEL_PMAX = { national: [1650, 1900], world: [2050, 2350] };
+
 const LANES = [0.15, 1.1, 2.05, 3.0];
 function occupied(run, r, lane, back, ahead) {
-  for (const o of run.riders) { if (o === r || o.finished && o.gone) continue; const dp = absPos(o) - absPos(r); if (Math.abs(o.y - lane) < 0.6 && dp > -back && dp < ahead) return true; }
+  for (const o of run.riders) { if (o === r || o.finished && o.gone) continue; const dp = wrapD(absPos(o) - absPos(r)); if (Math.abs(o.y - lane) < 0.6 && dp > -back && dp < ahead) return true; }
   return false;
 }
-function aheadInLane(run, r, within = 4) { let best = null, bg = within; for (const o of run.riders.concat(run.derny && !run.derny.gone ? [run.derny] : [])) { if (o === r) continue; const gap = absPos(o) - absPos(r) - (o.len || PHYS.bikeLen); if (gap > -0.5 && gap < bg && Math.abs(o.y - r.y) < 0.6) { best = o; bg = gap; } } return best; }
+function aheadInLane(run, r, within = 4) { let best = null, bg = within; for (const o of run.riders.concat(run.derny && !run.derny.gone ? [run.derny] : [])) { if (o === r) continue; const gap = wrapD(absPos(o) - absPos(r)) - (o.len || PHYS.bikeLen); if (gap > -0.5 && gap < bg && Math.abs(o.y - r.y) < 0.6) { best = o; bg = gap; } } return best; }
 function steer(run, r, wantPass) {
   r.boxed = false; const a = aheadInLane(run, r, 3.5);
   if (wantPass && a && !a.derny) {
@@ -686,19 +738,20 @@ function steer(run, r, wantPass) {
 }
 function makeKeirin(opts = {}) {
   RHO = airDensity();
-  const level = S.keirin.level, [lo, hi] = LEVEL_PMAX[level] || LEVEL_PMAX.national;
-  const me = newRider({ name: 'You', color: '#e3202b', lat: 1.0 });
-  if (opts.bot) me.pMax = Math.max(me.pMax, (lo + hi) / 2);
-  const ai = KEIRIN_ARCH.map((a, i) => newRider(Object.assign({ name: a.name, color: a.color, arch: a, lat: 1.0, ratio: (108 + i * 2) / 27, pMax: lo + (hi - lo) * Math.random(), cOpt: 122 + Math.random() * 14, fatTau: 7 + Math.random() * 2, mass: 86 + Math.random() * 8 })));
+  const sex = SEXN(), levels = fieldLevels(S.keirin.level || 'national', KEIRIN_ARCH.length), dStart = sex === 'F' ? 25 : 30, dEnd = sex === 'F' ? 45 : 50;
+  const me = newRider({ name: 'You', color: '#ff3d9a', lat: 1.0 });
+  if (opts.bot) { const p = lv(levels[0], sex); me.pMax = Math.max(me.pMax, (p.kPmax[0] + p.kPmax[1]) / 2); }
+  const ai = KEIRIN_ARCH.map((a, i) => { const L = levels[i], p = lv(L, sex);
+    return newRider(Object.assign({ name: a.name + (S.keirin.level === 'mixed' ? ' · ' + LEVEL_TAG[L] : ''), color: a.color, arch: a, level: L, lat: 1.0, ratio: ((sex === 'F' ? 100 : 108) + i * 2) / 27, pMax: rnd(p.kPmax[0], p.kPmax[1]), cOpt: 122 + Math.random() * 14, fatTau: 7 + Math.random() * 2, mass: rnd(p.mass[0], p.mass[1]) + 7.5 }, botBody(sex))); });
   const riders = [me, ...ai].sort(() => Math.random() - 0.5);       // gate draw
   const final3 = !!opts.final3, base = final3 ? 750 : 0;
-  riders.forEach((r, i) => { r.s0 = TR.finish; r.dist = base + 2 - (i + 1) * 1.95; r.y = r.yT = 0.15; r.v = final3 ? 50 / 3.6 : 30 / 3.6; });
+  riders.forEach((r, i) => { r.s0 = TR.finish; r.dist = base + 2 - (i + 1) * 1.95; r.y = r.yT = 0.15; r.v = (final3 ? dEnd : dStart) / 3.6; });
   const derny = newRider({ name: 'Derny', s0: TR.finish, dist: base + 2, y: 0.15, yT: 0.15, v: riders[0].v, derny: true, len: 2.3, draftMax: 0.45, lat: 0.8 });
   if (final3) { derny.gone = true; derny.pulled = true; }
-  const run = { kind: 'keirin', title: 'Keirin', t: 0, phase: final3 ? 'race' : 'paced', me, riders, derny, ghosts: [], flags: {}, finishOrder: [], cue: null, lapLen: TR.L, totalDist: 1500, dq: null, final3 };
+  const run = { kind: 'keirin', title: sexWord() + '\'s keirin · ' + LEVEL_NAME[S.keirin.level || 'national'], dStart, dEnd, t: 0, phase: final3 ? 'race' : 'paced', me, riders, derny, ghosts: [], flags: {}, finishOrder: [], cue: null, lapLen: TR.L, totalDist: 1500, dq: null, final3 };
   const pbK = (S.ghostSel.keirin || []).includes('pb') ? GhostStore.best('keirin') : null;
   if (pbK && !final3) run.ghosts.push(makeGhost('PB ' + fmt(pbK.time, 2), '#ffc93c', pbK.traj, pbK.s0));
-  setCue(run, final3 ? 'DERNY\'S OFF — 3 TO GO' : 'BEHIND THE DERNY', final3 ? 'Pack at 50 km/h. Pick your moment.' : 'Hold your place. The derny ramps 30 → 50 km/h over 3 laps.', '#ffc93c', 3);
+  setCue(run, final3 ? 'DERNY\'S OFF — 3 TO GO' : 'BEHIND THE DERNY', final3 ? 'Pack at ' + dEnd + ' km/h. Pick your moment.' : 'Hold your place. The derny ramps ' + dStart + ' → ' + dEnd + ' km/h over 3 laps.', '#ffc93c', 3);
   const jumpFor = r => r === me ? S.keirin.userJump : r.arch.jump;
   run.botPower = () => { const rem = 1500 - me.dist; if (me.finished) return 120; const ahead = aheadInLane(run, me, 8) || riders.filter(o => o !== me && absPos(o) > absPos(me)).sort((a, b) => absPos(a) - absPos(b))[0];
     if (!run.derny.gone || rem > jumpFor(me)) return ahead ? followPower(me, ahead, 0.45, 1400) : steadyPower(me, me.v, 1);
@@ -706,7 +759,7 @@ function makeKeirin(opts = {}) {
   run.update = (dt, P) => {
     const d = run.derny;
     // derny: 30 -> 50 km/h by the end of lap 3, then pulls off onto the apron
-    if (!d.gone) { if (!d.pulled) { d.v = (30 + 20 * clamp(d.dist / 750, 0, 1)) / 3.6; if (d.dist >= 750) { d.pulled = true; d.yT = -1.6; run.phase = 'race'; beep(1000, 0.2); setCue(run, 'DERNY\'S OFF — RACE ON', '3 laps to go.', '#e3202b', 2.2); } }
+    if (!d.gone) { if (!d.pulled) { d.v = (dStart + (dEnd - dStart) * clamp(d.dist / 750, 0, 1)) / 3.6; if (d.dist >= 750) { d.pulled = true; d.yT = -1.6; run.phase = 'race'; beep(1000, 0.2); setCue(run, 'DERNY\'S OFF — RACE ON', '3 laps to go.', '#e3202b', 2.2); } }
       else { d.v = Math.max(8, d.v - 3 * dt); d.y += clamp(d.yT - d.y, -1.2 * dt, 1.2 * dt); if (d.y < -1.4) d.gone = true; }
       d.dist += d.v * dt * (inBend(posOf(d)) ? TR.R / (TR.R + Math.max(d.y, 0) * Math.cos(bank(posOf(d)))) : 1); }
     const order = riders.slice().sort((a, b) => absPos(b) - absPos(a));
@@ -750,7 +803,183 @@ function makeKeirin(opts = {}) {
     return { clock: run.t, main: fmt(run.final ?? run.t, 3), sub: (run.derny.gone ? 'Unpaced' : 'Derny ' + fmt(run.derny.v * 3.6, 0) + ' km/h') + ' · ' + Math.max(0, 1500 - me.dist).toFixed(0) + ' m to go', lap: lap + ' / 6', remaining: Math.max(0, 1500 - me.dist), delta: null,
       plan: order.map((r, i) => [(i + 1) + '. ' + r.name, r.finished ? fmt(r.finishT, 3) : (r === lead ? 'leading' : '−' + fmt(absPos(lead) - absPos(r), 1) + ' m')]), standings: true, boxed: me.boxed, dq: run.dq };
   };
-  run.result = () => ({ event: 'keirin', title: 'Keirin', time: run.final, place: run.finishOrder.indexOf(me) + 1, order: run.finishOrder.map(r => ({ name: r.name, t: r.finishT })), dq: run.dq, measureFrom: base, measureTo: 1500 });
+  run.result = () => ({ event: 'keirin', title: run.title, time: run.final, place: run.finishOrder.indexOf(me) + 1, order: run.finishOrder.map(r => ({ name: r.name, t: r.finishT })), dq: run.dq, measureFrom: base, measureTo: 1500 });
+  return run;
+}
+
+</script>
+<script>
+/* =====================================================================
+   04b · ENDURANCE — individual pursuit (4 km, men and women) and points race
+   ===================================================================== */
+const mss = t => t == null ? '–' : Math.floor(t / 60) + ':' + (t % 60).toFixed(3).padStart(6, '0');
+
+/* ---- shared 20 s start clock (same as the team sprint gate) ---- */
+function gateTick(run, riders, P, goCue) {
+  riders.forEach(r => { r.v = 0; r.dist = 0; }); const rmn = -run.t; run.clock = Math.max(0, Math.ceil(rmn));
+  if (rmn <= 10) once(run, 'g10', () => setCue(run, 'SET', 'Breathe. Load the front pedal.', '#ffc93c', 2));
+  for (const k of [4, 3, 2, 1]) if (rmn <= k) once(run, 'b' + k, () => beep(880, 0.16));
+  if (rmn < 1.2 && P > 700) run.early = true;
+  if (rmn <= 0) { run.phase = 'race'; run.t = 0; run.clock = 0; beep(1320, 0.9, 0.3); run.props.gate = false; goCue(); }
+}
+
+/* =========================== INDIVIDUAL PURSUIT =========================== */
+const IP_DIST = 4000;
+const ipProfile = (P, t) => P * (1 + 1.3 * Math.exp(-Math.max(0, t) / 3.2));      // big start, then settle onto the schedule
+function ipBody(sex) { return sex === 'F' ? { cdaSeat: 0.165, cdaStand: 0.24, cda: 0.165, mass: 63 + 7.5, ratio: 116 / 27 } : { cdaSeat: 0.185, cdaStand: 0.26, cda: 0.185, mass: 76 + 7.5, ratio: 126 / 27 }; }
+function simIP(P, over, record = false) {
+  const r = newRider(Object.assign({ s0: TR.pursuitH, y: 0.2, yT: 0.2, posture: 'standing' }, over)); let t = 0, next = 0; const traj = [];
+  while (r.dist < IP_DIST && t < 600) { r.posture = t < 5 ? 'standing' : 'seated'; if (record && t >= next) { traj.push([+t.toFixed(2), +r.dist.toFixed(2), 0.2, +r.v.toFixed(3)]); next += 0.5; } physStep(r, ipProfile(P, t), 1 / 20); t += 1 / 20; }
+  if (record) traj.push([+t.toFixed(2), +r.dist.toFixed(2), 0.2, +r.v.toFixed(3)]);
+  return record ? { t, traj } : t;
+}
+const ipPowerFor = (T, over) => bisect(P => simIP(P, over), 120, 1100, T, false, 26);
+function makeIP(opts = {}) {
+  RHO = airDensity();
+  const sex = SEXN(), lvl = S.ip.level || 'national', T = S.ip.target;
+  const me = newRider({ name: 'You', color: '#ff3d9a', s0: TR.pursuitH, y: 0.2, yT: 0.2, lat: 1.0, posture: 'standing' });
+  const riders = [me]; let opp = null, oppP = 0;
+  if (lvl !== 'none') {
+    const tO = lv(lvl, sex).ip * rnd(0.985, 1.015), body = ipBody(sex);
+    oppP = ipPowerFor(tO, body);
+    opp = newRider(Object.assign({ name: LEVEL_NAME[lvl] + ' pursuiter', color: '#c08cff', s0: TR.pursuitB, y: 0.2, yT: 0.2, lat: 1.0, posture: 'standing' }, body));
+    opp.planT = tO; riders.push(opp);
+  }
+  const demoP = ipPowerFor(T, {});
+  const run = { kind: 'ip', title: sexWord() + '\'s 4 km individual pursuit', t: -20, phase: 'gate', me, opp, riders, ghosts: [], flags: {}, laps: [], oppLaps: [], cue: null, lapLen: TR.L, totalDist: IP_DIST, props: { gate: true }, demoP, oppP };
+  if ((S.ghostSel.ip || []).includes('schedule')) { const sch = simIP(demoP, {}, true); run.ghosts.push(makeGhost('Schedule ' + mss(T), '#4ade80', sch.traj, TR.pursuitH)); }
+  setCue(run, 'IN THE GATE', opp ? 'Your opponent starts on the far side: ' + LEVEL_NAME[lvl] + ', about ' + mss(opp.planT) + '.' : 'Riding alone against the ' + mss(T) + ' schedule.', '#ffc93c', 4);
+  run.botPower = () => run.phase === 'gate' ? 30 : me.finished ? 120 : ipProfile(demoP, run.t);
+  const crossT = (r, d) => run.t - (r.dist - d) / Math.max(r.v, 1);
+  run.update = (dt, P) => {
+    if (run.phase === 'gate') return gateTick(run, riders, P, () => setCue(run, 'GO', 'Out of the saddle for the first few seconds, then settle on the black line.', '#ff3d9a', 2.2, false));
+    for (const r of riders) {
+      const other = riders.find(o => o !== r), behindGap = other ? wrapD(absPos(other) - absPos(r)) : 99;
+      r.yT = r.finished ? 2.6 : (other && behindGap > 0 && behindGap < 14 ? 1.25 : 0.2);              // pass on the outside when you're catching
+      if (r === me) { r.posture = run.t < 5 && !r.finished ? 'standing' : 'seated'; physStep(r, P, dt); }
+      else { r.posture = run.t < 5 ? 'standing' : 'seated'; physStep(r, r.finished ? 100 : ipProfile(oppP, run.t), dt); }
+      const lapsDone = Math.floor(Math.min(r.dist, IP_DIST) / TR.L), arr = r === me ? run.laps : run.oppLaps;
+      while (arr.length < lapsDone) { const d = (arr.length + 1) * TR.L; arr.push(crossT(r, d)); if (r === me && arr.length < 16) { const k = arr.length, lt = arr[k - 1] - (k > 1 ? arr[k - 2] : 0); beep(1000, 0.04); if (k % 4 === 0) say(fmt(lt, 1)); } }
+      if (!r.finished && r.dist >= IP_DIST) { r.finished = true; r.finishT = crossT(r, IP_DIST); if (r === me) { run.final = r.finishT; beep(1800, 0.35); setCue(run, mss(run.final), opp && opp.finished ? 'Beaten by ' + fmt(run.final - opp.finishT, 2) + ' s' : 'Finished' + (opp ? ' first' : ''), '#fff', 3.5, false); say(mss(run.final)); } }
+    }
+    if (opp && !run.caught) { const lead = me.dist - opp.dist; if (lead >= TR.L / 2) { run.caught = 'you'; setCue(run, 'CAUGHT THEM!', 'You caught your opponent. Ride it out for the time.', '#4ade80', 3); } else if (-lead >= TR.L / 2) { run.caught = 'opp'; setCue(run, 'CAUGHT', 'Your opponent caught you. Keep going for your time.', '#ff4d4d', 3); } }
+    if (me.dist >= IP_DIST - TR.L && !me.finished) once(run, 'bell', () => { beep(1500, 0.1); setTimeout(() => beep(1500, 0.1), 180); setCue(run, 'BELL — LAST LAP', '', '#ffc93c', 1.4); });
+    if (me.finished && (!opp || opp.finished || run.t - me.finishT > 4)) { run.phase = 'done'; if (run.doneT == null) run.doneT = run.t; if (run.t - run.doneT > 2) run.done = true; }
+    for (const g of run.ghosts) playGhost(g, run.t);
+  };
+  run.hud = () => {
+    const k = run.laps.length, ko = run.oppLaps.length, n = Math.min(k, ko);
+    const vsOpp = opp && n ? run.laps[n - 1] - run.oppLaps[n - 1] : null;
+    const g = run.ghosts[0]; let delta = null; if (g && run.phase === 'race') { const tg = ghostTimeAt(g.traj, me.dist); if (tg != null) delta = run.t - tg; }
+    const last = run.laps.map((t, i) => [i, t - (i ? run.laps[i - 1] : 0)]).slice(-4);
+    return { clock: run.phase === 'gate' ? null : (run.final ?? run.t), startClock: run.phase === 'gate' ? run.clock : null,
+      main: run.phase === 'gate' ? 'START CLOCK' : mss(run.final ?? run.t), sub: run.phase === 'race' ? (opp ? (vsOpp == null ? 'Opponent on the far side' : (vsOpp <= 0 ? 'Ahead of opponent by ' : 'Behind opponent by ') + fmt(Math.abs(vsOpp), 2) + ' s') + (run.caught ? ' · ' + (run.caught === 'you' ? 'caught them' : 'caught') : '') : 'Solo vs schedule') : '',
+      lap: Math.min(16, k + 1) + ' / 16', remaining: Math.max(0, IP_DIST - me.dist), delta, deltaName: g ? g.name : null,
+      plan: [['Opponent', opp ? LEVEL_NAME[lvl] + ' · ~' + mss(opp.planT) : 'none'], ['Your target', mss(T)], ['Hold for target', Math.round(demoP) + ' W'], ['Gap', opp ? (me.dist - opp.dist >= 0 ? '+' : '') + fmt(me.dist - opp.dist, 1) + ' m' : '–']],
+      splits: last.map(([i, lt]) => ['Lap ' + (i + 1), lt, opp && run.oppLaps[i] != null ? run.oppLaps[i] - (i ? run.oppLaps[i - 1] : 0) : null]) };
+  };
+  run.result = () => ({ event: 'ip', title: run.title, time: run.final, place: opp ? (opp.finished && opp.finishT < run.final ? 2 : 1) : null, order: [{ name: 'You', t: run.final }].concat(opp ? [{ name: opp.name, t: opp.finishT ?? null }] : []).sort((a, b) => (a.t ?? 1e9) - (b.t ?? 1e9)), laps: run.laps, caught: run.caught, measureFrom: 0, measureTo: IP_DIST });
+  return run;
+}
+
+/* =========================== POINTS RACE =========================== */
+const PR_ARCH = [
+  { style: 'sprinter', name: 'Sprinter', jump: 230, interest: 1.0, color: '#ffd36b' },
+  { style: 'breaker', name: 'Attacker', jump: 320, interest: 0.5, color: '#ff7b7b' },
+  { style: 'diesel', name: 'Diesel', jump: 380, interest: 0.6, color: '#8ef0a6' },
+  { style: 'sitter', name: 'Wheel sitter', jump: 200, interest: 0.3, color: '#7bd3ff' }
+];
+const PR_LANES = [0.15, 1.1];
+function prSlot(k) { return { off: 1.0 + k * 1.95, y: PR_LANES[0] }; }                  // the bunch rides single file along the black line
+function makePR(opts = {}) {
+  RHO = airDensity();
+  const sex = SEXN(), fullKm = sex === 'F' ? 25 : 40, dsel = S.pr.dist, km = dsel === 'full' ? fullKm : dsel === 'half' ? fullKm / 2 : +dsel;
+  const laps = Math.max(10, Math.round(km * 1000 / TR.L / 10) * 10), total = laps * TR.L, nSpr = laps / 10;
+  const n = clamp(Math.round(S.pr.field || 11), 4, 17), levels = fieldLevels(S.pr.level || 'national', n);
+  const packKmh = levels.reduce((a, L) => a + lv(L, sex).pack, 0) / n;
+  const me = newRider({ name: 'You', color: '#ff3d9a', s0: TR.finish, lat: 1.0, ratio: myRatio() });
+  me.pts = 0; me.up = 0; me.down = 0; me.slot = n;
+  const bots = levels.map((L, i) => { const p = lv(L, sex), a = PR_ARCH[i % PR_ARCH.length], rm = sex === 'F' ? rnd(56, 64) : rnd(66, 76);
+    const r = newRider({ name: a.name + ' ' + (i + 1) + (S.pr.level === 'mixed' ? ' · ' + LEVEL_TAG[L] : ''), color: a.color, arch: a, level: L, s0: TR.finish, lat: 1.0, ratio: (sex === 'F' ? 98 : 102) / 27,
+      mass: rm + 7, cdaSeat: sex === 'F' ? 0.21 : 0.23, cdaStand: sex === 'F' ? 0.27 : 0.30, cda: sex === 'F' ? 0.21 : 0.23,
+      pMax: p.prPmax * rnd(0.92, 1.08) * (a.style === 'sprinter' ? 1.12 : 1), cOpt: 118, fatTau: 9, fatFloor: 0.45 });
+    r.cp = p.cpWkg * rm * rnd(0.96, 1.04); r.wp = r.wpMax = (sex === 'F' ? 16000 : 22000) * rnd(0.85, 1.15);
+    r.pts = 0; r.up = 0; r.down = 0; r.mode = 'pack'; r.int = {}; return r; });
+  const riders = [me, ...bots].sort(() => Math.random() - 0.5);
+  riders.forEach((r, k) => { r.slot = k; const s = prSlot(k); r.dist = -s.off; r.y = r.yT = s.y; r.v = 30 / 3.6; });
+  const run = { kind: 'pr', title: sexWord() + '\'s points race · ' + km + ' km', t: 0, phase: 'race', me, riders, ghosts: [], flags: {}, cue: null, lapLen: TR.L, totalDist: total,
+    H: 0, vH: 30 / 3.6, packV: packKmh / 3.6, laps, total, nSpr, sprints: [], log: [] };
+  setCue(run, 'NEUTRAL LAP', laps + ' laps, a sprint every 10 (5-3-2-1, final double). Lap the field for +20.', '#ffc93c', 4);
+  const eff = r => r.dist - TR.L * (r.up - r.down);
+  const sprintNo = e => Math.floor(e / 2500) + 1;                   // the sprint you're heading for
+  const phantom = r => ({ s0: TR.finish, dist: run.H - prSlot(r.slot).off + TR.L * (r.up - r.down), v: run.vH, len: 1e-6 });
+  const award = (r, k) => {
+    const sp = run.sprints[k] || (run.sprints[k] = []); if (sp.length >= 4 || sp.includes(r)) return;
+    const fin = k === nSpr, pts = (fin ? [10, 6, 4, 2] : [5, 3, 2, 1])[sp.length]; sp.push(r); r.pts += pts;
+    if (r === me) setCue(run, '+' + pts + ' POINTS', (fin ? 'Final sprint' : 'Sprint ' + k) + ': ' + ['1st', '2nd', '3rd', '4th'][sp.length - 1], '#4ade80', 2.2);
+    if (sp.length === 4) run.log.unshift((fin ? 'Final' : 'S' + k) + ': ' + sp.map(x => x.name.split(' ')[0] + (x === me ? '' : '')).join(', '));
+  };
+  run.botPower = () => {
+    if (me.finished) return 110;
+    const e = eff(me), k = sprintNo(e), remS = k * 2500 - e;
+    if (k <= nSpr && remS < 260 && remS > 0) { if (me.jumpT == null) me.jumpT = run.t; return sprintP(me, run.t - me.jumpT); }
+    me.jumpT = null; return followPower(me, phantom(me), 0, 650);
+  };
+  run.update = (dt, P) => {
+    // the bunch: a virtual head that speeds up into sprints and eases after them
+    const eH = run.H, k = sprintNo(eH), remS = k * 2500 - eH, since = eH - (k - 1) * 2500;
+    let target = run.packV * (eH < 120 ? 0.75 : 1);
+    if (remS < 300) target += 4.5 / 3.6; else if (since < 350 && k > 1) target -= 3.5 / 3.6;
+    if (total - eH < 500) target += 5 / 3.6;
+    run.vH += clamp(target - run.vH, -0.5 * dt, 0.45 * dt); run.H += run.vH * dt;
+    const sources = riders;
+    for (const r of riders) {
+      r.draftF = draftFactor(r, sources);
+      const e = eff(r);
+      if (r.finished) { r.yT = 2.8; physStep(r, r === me ? P : 90, dt); continue; }
+      let Pr, wantPass = false;
+      if (r === me) {
+        Pr = P; const a = aheadInLane(run, me, 3); const need = a ? followPower(me, a, 0.45, 99999) : 0;
+        wantPass = !!a && (me.v > a.v + 0.25 || P > need * 1.25 + 80);
+        me.posture = P > 900 ? 'standing' : 'seated';
+        if (wantPass) steer(run, me, true); else if (me.y > 0.4 && !occupied(run, me, PR_LANES[0], 0.9, 1.9)) me.yT = PR_LANES[0]; else if (me.y > 0.4) steer(run, me, false);
+      } else {
+        const a = r.arch, sk = sprintNo(e), rS = sk * 2500 - e;
+        if (sk <= nSpr && r.int[sk] == null) r.int[sk] = Math.random() < (sk === nSpr ? 1 : a.interest);
+        if (r.mode === 'pack' && sk <= nSpr && r.int[sk] && rS < a.jump * rnd(0.9, 1.1) && rS > 0) { r.mode = 'sprint'; r.jumpT = run.t; }
+        if (r.mode === 'pack' && a.style !== 'sitter' && rS > 600 && since > 400 && r.wp > 0.7 * r.wpMax && riders.filter(o => o.mode === 'attack').length < 2 && Math.random() < dt / (a.style === 'breaker' ? 150 : a.style === 'diesel' ? 420 : 700)) { r.mode = 'attack'; r.attT = run.t; if (absPos(me) - absPos(r) < 30 && absPos(r) - absPos(me) < 30) setCue(run, 'ATTACK', r.name + ' has gone.', '#ffc93c', 1.6); }
+        if (r.mode === 'sprint') { Pr = sprintP(r, run.t - r.jumpT); wantPass = true; r.posture = run.t - r.jumpT < 3 ? 'standing' : 'seated'; if (rS > 2400 || rS <= 0) { r.mode = 'pack'; r.jumpT = null; } }
+        else if (r.mode === 'attack') { Pr = r.cp * (r.wp > 0.35 * r.wpMax ? 1.3 : 1.06); wantPass = true; r.posture = 'seated'; if (run.t - r.attT > 100 || r.wp < 0.12 * r.wpMax) r.mode = 'pack'; }
+        else { Pr = followPower(r, phantom(r), 0, r.cp * 1.6); r.posture = 'seated'; }
+        // W' balance: above CP drains it, below refills it; empty means CP is all that's left
+        if (Pr > r.cp) r.wp -= (Pr - r.cp) * dt; else r.wp = Math.min(r.wpMax, r.wp + (r.cp - Pr) * dt * 0.5);
+        if (r.wp <= 0) { r.wp = 0; Pr = Math.min(Pr, r.cp); if (r.mode !== 'pack') r.mode = 'pack'; }
+        if (wantPass) steer(run, r, true); else r.yT = prSlot(r.slot).y;
+      }
+      physStep(r, Pr, dt);
+      // points: sprint lines every 10 laps, laps gained and lost against the bunch
+      const e2 = eff(r); for (let s = 1; s <= nSpr; s++) { const D = s * 2500; if (e < D && e2 >= D) award(r, s); }
+      if (e2 - run.H >= TR.L - 20) { r.up++; r.pts += 20; if (r === me) setCue(run, '+20 — LAP GAINED', 'You\'re back in the bunch, a lap up.', '#4ade80', 2.6); else run.log.unshift(r.name + ' gains a lap'); }
+      else if (run.H - e2 >= TR.L - 20) { r.down++; r.pts -= 20; if (r === me) setCue(run, '−20 — LAPPED', 'The bunch caught you.', '#ff4d4d', 2.6); else run.log.unshift(r.name + ' loses a lap'); }
+      if (eff(r) >= total && !r.finished) { r.finished = true; r.finishT = run.t; }
+    }
+    // no riding through the wheel in front: you sit behind it
+    for (const r of riders) { const a = aheadInLane(run, r, 0.15); if (a) { const gap = wrapD(absPos(a) - absPos(r)) - PHYS.bikeLen; if (gap < 0.05) { r.v = Math.min(r.v, a.v); r.dist += gap - 0.05; if (r === me) me.boxed = true; } } }
+    const em = eff(me), nk = sprintNo(em), rr = nk * 2500 - em;
+    if (nk <= nSpr && rr < TR.L && rr > 0) once(run, 'bell' + nk, () => { beep(1500, 0.1); setTimeout(() => beep(1500, 0.1), 180); setCue(run, nk === nSpr ? 'BELL — FINAL SPRINT' : 'BELL — SPRINT ' + nk, nk === nSpr ? 'Double points: 10-6-4-2.' : '5-3-2-1 on the line.', '#ffc93c', 1.8); });
+    if (me.finished && run.phase !== 'done') { run.phase = 'done'; run.doneT = run.t; run.final = me.finishT; const pl = standings().indexOf(me) + 1; beep(1800, 0.35); setCue(run, 'P' + pl, me.pts + ' points', pl === 1 ? '#4ade80' : '#fff', 3.5, false); }
+    if (run.phase === 'done' && (riders.every(r => r.finished) || run.t - run.doneT > 15)) run.done = true;
+  };
+  const standings = () => riders.slice().sort((a, b) => b.pts - a.pts || ((run.sprints[nSpr] || []).indexOf(a) + 1 || 99) - ((run.sprints[nSpr] || []).indexOf(b) + 1 || 99) || eff(b) - eff(a));
+  run.hud = () => {
+    const st = standings(), em = eff(me), lapNow = Math.min(laps, Math.floor(Math.max(0, em) / TR.L) + 1), nk = sprintNo(em);
+    const toSpr = nk <= nSpr ? Math.ceil((nk * 2500 - em) / TR.L) : 0, gapB = em - run.H;
+    return { clock: run.t, main: mss(run.t).replace(/\.\d+$/, ''), sub: (nk <= nSpr ? (toSpr <= 1 ? 'Sprint ' + nk + ' this lap' : 'Sprint ' + nk + ' in ' + toSpr + ' laps') : 'Finish') + ' · ' + (Math.abs(gapB) < 15 ? 'in the bunch' : gapB > 0 ? fmt(gapB, 0) + ' m ahead of the bunch' : fmt(-gapB, 0) + ' m behind the bunch'),
+      lap: lapNow + ' / ' + laps, remaining: Math.max(0, total - em), delta: null,
+      plan: st.slice(0, 9).map((r, i) => [(i + 1) + '. ' + r.name + (r.up - r.down ? ' (' + (r.up - r.down > 0 ? '+' : '') + (r.up - r.down) + ' lap)' : ''), r.pts + ' pts']).concat(st.indexOf(me) > 8 ? [[(st.indexOf(me) + 1) + '. You', me.pts + ' pts']] : []),
+      standings: true, boxed: me.boxed };
+  };
+  run.result = () => { const st = standings(); return { event: 'pr', title: run.title, time: run.final, place: st.indexOf(me) + 1, points: me.pts, order: st.map(r => ({ name: r.name, t: null, pts: r.pts, laps: r.up - r.down })), log: run.log.slice(0, 12), measureFrom: 0, measureTo: total }; };
   return run;
 }
 
@@ -1059,7 +1288,7 @@ const listeners = new Set();
 function emit() { listeners.forEach(f => f()); }
 function startRun(kind, opts = {}) {
   audio(); RHO = airDensity();
-  const run = kind === 'f200' || kind === 'f100' ? makeF200(Object.assign({}, opts, { zone: kind })) : kind === 'ts' ? makeTS(opts) : makeKeirin(opts);
+  const run = kind === 'f200' || kind === 'f100' ? makeF200(Object.assign({}, opts, { zone: kind })) : kind === 'ts' ? makeTS(opts) : kind === 'ip' ? makeIP(opts) : kind === 'pr' ? makePR(opts) : makeKeirin(opts);
   Object.assign(RUN, { cur: run, samples: [], team: run.team ? run.team.map(() => []) : null, startMs: Date.now(), peak: 0, p3: [], result: null, acc: 0, nextRec: 0, label: opts.label || run.title });
   RUN.bot = opts.bot != null ? opts.bot : (RUN.autoRider && !bleLive());
   emit();
@@ -1125,11 +1354,21 @@ function Connection({ bump }) {
 }
 
 function Presets() {
-  return html`<div class="card"><h3>Demo presets</h3><div class="row-btns">
-    <button class="btn alt" onClick=${() => { const pl = planF200('f200'); startRun('f200', { bot: true, botPMax: pMaxFor(10.6, pl.dive, pl.W), label: 'Demo · 10.6 s flying 200' }); }}>Simulate 10.6 s F200 effort</button>
-    <button class="btn alt" onClick=${() => startRun('ts', { bot: true, role: 'P2', label: 'Demo · man 2 team sprint' })}>Simulate man 2 team sprint</button>
-    <button class="btn alt" onClick=${() => startRun('keirin', { bot: true, final3: true, label: 'Demo · keirin final 3 laps' })}>Simulate keirin final 3 laps</button>
-  </div><div class="note">Keyboard: W/S ±25 W, ↑/↓ ±100 W (switches the demo rider off) · V changes the view · Esc ends the ride.</div></div>`;
+  return html`<details class="card demo"><summary>Demo rides (the app pedals for you)</summary><div class="row-btns">
+    <button class="btn alt" onClick=${() => { const pl = planF200('f200'); startRun('f200', { bot: true, botPMax: pMaxFor(10.6, pl.dive, pl.W), label: 'Demo · 10.6 s flying 200' }); }}>10.6 s flying 200</button>
+    <button class="btn alt" onClick=${() => startRun('ts', { bot: true, role: 'P2', label: 'Demo · man 2 team sprint' })}>Man 2 team sprint</button>
+    <button class="btn alt" onClick=${() => startRun('keirin', { bot: true, final3: true, label: 'Demo · keirin final 3 laps' })}>Keirin final 3 laps</button>
+    <button class="btn alt" onClick=${() => startRun('ip', { bot: true, label: 'Demo · individual pursuit' })}>Individual pursuit</button>
+    <button class="btn alt" onClick=${() => startRun('pr', { bot: true, label: 'Demo · points race' })}>Points race</button>
+  </div><div class="note">Keyboard: W/S ±25 W, ↑/↓ ±100 W (switches the demo rider off) · V changes the view · Esc ends the ride.</div></details>`;
+}
+const LevelSelect = ({ value, onChange, mixed, none, label }) => html`<label class="f"><span>${label}</span><select value=${value} onChange=${e => onChange(e.target.value)}>
+  ${none ? html`<option value="none">None (ride alone)</option>` : null}${LEVEL_IDS.map(id => html`<option key=${id} value=${id}>${LEVEL_NAME[id]}</option>`)}${mixed ? html`<option value="mixed">Mixed (all four levels)</option>` : null}</select></label>`;
+function applyTSLevels() {
+  const sq = lv(S.ts.level || 'national'), mt = lv(S.ts.mateLevel || 'national');
+  S.ts.bench = sq.ts.slice();
+  TS_POS.forEach((p, i) => { if (p !== S.ts.role) { S.ts.team[p].lap = mt.ts[i]; S.ts.team[p].inch = mt.tsInch[i]; } });
+  saveSettings();
 }
 
 function GhostPick({ ev, options }) {
@@ -1148,7 +1387,7 @@ function F200Card({ ver, bump, k = 'f200' }) {
     <div class="grid2"><${Num} path=${k + '.target'} label="Target (s)" step="0.01" onChange=${bump}/><${Num} path=${k + '.pb'} label="PB (s)" step="0.01" onChange=${bump}/></div>
     <div class="plan"><div><span>Your profile predicts</span><b>${fmt(plan.pred, 2)} s</b></div><div><span>Dive at</span><b>${Math.round(plan.dive)} m · ${locName(mod(TR.finish - Z, TR.L) - plan.dive)}</b></div><div><span>Rail / line speed</span><b>${fmt(plan.vr * 3.6, 1)} / ${fmt(plan.ve * 3.6, 1)} km/h</b></div><div><span>Hold for ${fmt(C.target, 2)}</span><b>${Math.round(plan.holdP)} W</b></div></div>
     <h4>Ghosts</h4><p class="note">Ghosts ride with you through the wind-up and start their own clock the moment you dive, so the gap you see is the ${Z} itself. Each one crosses the line in exactly its time.</p>
-    <${GhostPick} ev=${k} options=${[{ id: 'target', label: 'Target ' + fmt(C.target, 2) }, { id: 'pbtime', label: 'Your PB ' + fmt(C.pb, 2) }].concat(F200_LEVELS.map(L => ({ id: L.id, label: (Z === 100 ? L.label + ' (' + fmt(L.t, 2) + ' F200 pace)' : fmt(L.t, 2) + ' · ' + L.label) })), [{ id: 'pb', label: 'Best saved ride' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]).concat(saved.filter(g => g !== best).map(g => ({ id: g.id, label: g.name + (g.watts ? ' · watt profile' : '') })))}/>
+    <${GhostPick} ev=${k} options=${[{ id: 'target', label: 'Target ' + fmt(C.target, 2) }, { id: 'pbtime', label: 'Your PB ' + fmt(C.pb, 2) }].concat(F200_LEVELS_BY[SEXN()].map(L => ({ id: L.id, label: (Z === 100 ? L.label + ' (' + fmt(L.t, 2) + ' F200 pace)' : fmt(L.t, 2) + ' · ' + L.label) })), [{ id: 'pb', label: 'Best saved ride' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]).concat(saved.filter(g => g !== best).map(g => ({ id: g.id, label: g.name + (g.watts ? ' · watt profile' : '') })))}/>
     <details><summary>Add a custom watt-profile ghost</summary>
       <textarea rows="4" placeholder="Paste watts, one number per line or comma-separated (from the push-off to the finish)" value=${csv} onInput=${e => setCsv(e.target.value)}></textarea>
       <div class="grid2"><label class="f"><span>Samples per second</span><input type="number" value=${hz} onInput=${e => setHz(+e.target.value || 1)}/></label><label class="f"><span>Name</span><input value=${gname} onInput=${e => setGname(e.target.value)}/></label></div>
@@ -1158,28 +1397,53 @@ function F200Card({ ver, bump, k = 'f200' }) {
 }
 
 function TSCard({ ver, bump }) {
-  const plan = useMemo(() => planTeam(TS_POS.map(p => S.ts.team[p].lap), TS_POS.map(p => S.ts.team[p].inch)), [ver]);
+  const plan = useMemo(() => planTeam(TS_POS.map(p => S.ts.team[p].lap), TS_POS.map(p => S.ts.team[p].inch), tsBodies(TS_POS.indexOf(S.ts.role), S.ts.mateLevel)), [ver]);
   const i = TS_POS.indexOf(S.ts.role), best = GhostStore.best('ts');
   return html`<div class="card ev"><h2>Team sprint</h2>
     <p>Man 1 in the gate, men 2 and 3 held. 20 s start clock, four short beeps and a long one for GO. Out of bend 4 the leader drifts up to the red line and the draft goes. Your teammates are AI riders on their own gears.</p>
     <div class="seg">${TS_POS.map(p => html`<button key=${p} class=${S.ts.role === p ? 'on' : ''} onClick=${() => { S.ts.role = p; saveSettings(); bump(); }}>Man ${p[1]}${S.ts.role === p ? ' (you)' : ''}</button>`)}</div>
     <table class="tbl"><tr><th>Rider</th><th>Gear (in)</th><th>Lap target (s)</th></tr>${TS_POS.map(p => html`<tr key=${p}><td><b>${p}</b> ${p === S.ts.role ? '(you)' : 'AI'}</td><td><${Num} path=${'ts.team.' + p + '.inch'} label="" onChange=${bump} w="72px"/></td><td><${Num} path=${'ts.team.' + p + '.lap'} label="" step="0.05" onChange=${bump} w="80px"/></td></tr>`)}</table>
+    <div class="grid2"><${LevelSelect} label="Teammates" value=${S.ts.mateLevel || 'national'} onChange=${v => { S.ts.mateLevel = v; applyTSLevels(); bump(); }}/><${LevelSelect} label="Ghost squad" value=${S.ts.level || 'national'} onChange=${v => { S.ts.level = v; applyTSLevels(); bump(); }}/></div>
     <${Num} path="ts.sitCad" label="Man 1 sits at (rpm)" step="5" onChange=${bump}/>
     <div class="plan"><div><span>Team target</span><b>${fmt(plan.total, 2)} s</b></div><div><span>Man 1 starter profile</span><b>${Math.round(plan.peak1)} → ${Math.round(plan.end1)} W</b></div>${i > 0 ? html`<div><span>Your lap from ${fmt(plan.vIn[i] * 3.6, 1)} km/h</span><b>hold ${Math.round(plan.lapP[i])} W</b></div>` : null}</div>
     <h4>Ghost squad</h4>
-    <${GhostPick} ev="ts" options=${[{ id: 'bench', label: 'Benchmark squad (' + S.ts.bench.map(x => fmt(x, 2)).join(' / ') + ')' }, { id: 'pb', label: 'Your PB team run' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]}/>
+    <${GhostPick} ev="ts" options=${[{ id: 'bench', label: LEVEL_NAME[S.ts.level || 'national'] + ' ' + sexWord().toLowerCase() + '\'s squad (' + S.ts.bench.map(x => fmt(x, 2)).join(' / ') + ' = ' + fmt(S.ts.bench.reduce((a, b) => a + b, 0), 2) + ')' }, { id: 'pb', label: 'Your PB team run' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]}/>
     <div class="grid3">${[0, 1, 2].map(k => html`<${Num} key=${k} path=${'ts.bench.' + k} label=${'Bench L' + (k + 1)} step="0.05" onChange=${bump}/>`)}</div>
     <button class="btn" onClick=${() => startRun('ts')}>Line up</button></div>`;
 }
 
 function KeirinCard({ bump }) {
-  const best = GhostStore.best('keirin');
-  return html`<div class="card ev"><h2>Keirin</h2>
-    <p>Six laps. The derny ramps from 30 to 50 km/h over laps 1–3, then pulls onto the apron. You race 5 AI sprinters: a long man, a wheel sucker, a mid-lap surger, a sprinter and a steady rider. When you kick, the app steers you up and around. If the lane outside is taken, you're boxed in. Passing the derny's rear wheel before it pulls off is a DQ.</p>
-    <label class="f"><span>Field</span><select value=${S.keirin.level} onChange=${e => { S.keirin.level = e.target.value; saveSettings(); bump(); }}><option value="national">National</option><option value="world">World class</option></select></label>
+  const best = GhostStore.best('keirin'), F = SEXN() === 'F';
+  return html`<div class="card ev"><h2>${sexWord()}'s keirin</h2>
+    <p>Six laps. The derny ramps from ${F ? 25 : 30} to ${F ? 45 : 50} km/h over laps 1–3, then pulls onto the apron. You race 5 AI riders: a long man, a wheel sucker, a mid-lap surger, a sprinter and a steady rider. When you kick, the app steers you up and around. If the lane outside is taken, you're boxed in. Passing the derny's rear wheel before it pulls off is a DQ.</p>
+    <${LevelSelect} label="Field" mixed=${true} value=${S.keirin.level} onChange=${v => { S.keirin.level = v; saveSettings(); bump(); }}/>
     <${Num} path="keirin.userJump" label="Demo rider jumps at (m to go)" step="10" onChange=${bump}/>
     <${GhostPick} ev="keirin" options=${[{ id: 'pb', label: 'Your PB keirin ghost' + (best ? ' (' + fmt(best.time, 2) + ')' : ' (none saved yet)') }]}/>
     <div class="row-btns"><button class="btn" onClick=${() => startRun('keirin')}>Race keirin</button><button class="btn alt" onClick=${() => startRun('keirin', { final3: true })}>Start at the derny pull-off</button></div></div>`;
+}
+
+function IPCard({ ver, bump }) {
+  const F = SEXN() === 'F', hold = useMemo(() => { RHO = airDensity(); return ipPowerFor(S.ip.target, {}); }, [ver]);
+  return html`<div class="card ev"><h2>${sexWord()}'s individual pursuit</h2>
+    <p>4 km (16 laps) from a standing start in the gate, with the same 20 s clock and beeps as the team sprint. Your opponent starts on the far side of the track. Catch them (half a lap) and it shows. ${F ? 'Women have raced 4 km since 2025, the same as men.' : ''} Reference marks: world record ${F ? '4:19.461' : '3:59.153'}.</p>
+    <div class="grid2"><${LevelSelect} label="Opponent" none=${true} value=${S.ip.level} onChange=${v => { S.ip.level = v; saveSettings(); bump(); }}/>
+      <label class="f"><span>Your target (${mss(S.ip.target)})</span><input type="number" step="1" value=${S.ip.target} onChange=${e => { S.ip.target = +e.target.value || 270; saveSettings(); bump(); }}/></label></div>
+    <div class="plan"><div><span>Opponent pace</span><b>${S.ip.level === 'none' ? '–' : '~' + mss(lv(S.ip.level).ip)}</b></div><div><span>Hold for ${mss(S.ip.target)}</span><b>${Math.round(hold)} W</b></div><div><span>Lap schedule</span><b>${fmt(S.ip.target / 16, 2)} s</b></div></div>
+    <${GhostPick} ev="ip" options=${[{ id: 'schedule', label: 'Schedule ghost (' + mss(S.ip.target) + ')' }]}/>
+    <button class="btn" onClick=${() => startRun('ip')}>Into the gate</button></div>`;
+}
+
+function PRCard({ bump }) {
+  const F = SEXN() === 'F', full = F ? 25 : 40, d = S.pr.dist;
+  const km = d === 'full' ? full : d === 'half' ? full / 2 : +d;
+  return html`<div class="card ev"><h2>${sexWord()}'s points race</h2>
+    <p>A bunch race with a sprint every 10 laps: 5-3-2-1 points, double on the final sprint. Lapping the bunch is +20, getting lapped is −20. The AI riders have their own engines (critical power and W'): sprinters chase the points, attackers go for laps, and a weaker rider in a mixed field can get dropped. Championship distance is ${full} km.</p>
+    <div class="grid2"><${LevelSelect} label="Field" mixed=${true} value=${S.pr.level} onChange=${v => { S.pr.level = v; saveSettings(); bump(); }}/>
+      <label class="f"><span>Distance</span><select value=${d} onChange=${e => { S.pr.dist = e.target.value; saveSettings(); bump(); }}>
+        <option value="full">Championship · ${full} km (${full * 4} laps)</option><option value="half">Half · ${full / 2} km</option><option value="10">10 km (40 laps)</option><option value="5">5 km (20 laps)</option></select></label></div>
+    <${Num} path="pr.field" label="AI riders in the field" step="1" onChange=${bump}/>
+    <div class="plan"><div><span>Sprints</span><b>${Math.round(km * 4 / 10)}</b></div><div><span>Bunch pace</span><b>~${Math.round(S.pr.level === 'mixed' ? LEVEL_IDS.reduce((a, L) => a + lv(L).pack, 0) / 4 : lv(S.pr.level).pack)} km/h</b></div></div>
+    <button class="btn" onClick=${() => startRun('pr')}>Start the race</button></div>`;
 }
 
 function SettingsDrawer({ open, close, bump }) {
@@ -1259,6 +1523,8 @@ function Results({ onClose }) {
   let head = '', sub = '';
   if (/^f[12]00$/.test(r.event)) { const C = S[r.event]; head = fmt(r.time, 3); sub = `${(r.time - C.target >= 0 ? '+' : '') + fmt(r.time - C.target, 3)} vs target · ${(r.time - C.pb >= 0 ? '+' : '') + fmt(r.time - C.pb, 3)} vs PB · splits ${fmt(r.splits[0], 2)} / ${fmt(r.splits[1] - r.splits[0], 2)} · line speed ${fmt(r.vEntry * 3.6, 1)} km/h`; }
   if (r.event === 'ts') { const laps = r.laps.map((t, i) => t - (i ? r.laps[i - 1] : 0)); head = fmt(r.time, 3); sub = 'Team time · laps ' + laps.map((x, i) => TS_POS[i] + (i === r.myIdx ? ' (you) ' : ' ') + fmt(x, 3)).join(' · ') + (r.squadLaps ? ' · squad ' + r.squadLaps.map(x => fmt(x, 2)).join(' / ') : ''); }
+  if (r.event === 'ip') { head = mss(r.time); sub = (r.place ? (r.place === 1 ? 'Won the heat' : 'Lost the heat') + ' · ' : '') + (r.caught ? (r.caught === 'you' ? 'you caught your opponent · ' : 'you were caught · ') : '') + r.order.map((o, i) => (i + 1) + '. ' + o.name + ' ' + mss(o.t)).join(' · ') + ' · laps ' + r.laps.map((t, i) => fmt(t - (i ? r.laps[i - 1] : 0), 2)).join(' '); }
+  if (r.event === 'pr') { head = 'P' + r.place + ' · ' + r.points + ' pts'; sub = r.order.slice(0, 8).map((o, i) => (i + 1) + '. ' + o.name + ' ' + o.pts + (o.laps ? ' (' + (o.laps > 0 ? '+' : '') + o.laps + ' lap)' : '')).join(' · '); }
   if (r.event === 'keirin') { head = r.dq ? 'DQ' : 'P' + r.place; sub = (r.dq ? r.dq + ' · ' : '') + 'Finish ' + fmt(r.time, 3) + ' · ' + r.order.map((o, i) => (i + 1) + '. ' + o.name + ' ' + fmt(o.t, 2)).join(' · '); }
   const base = (r.label || r.title).replace(/[^\w]+/g, '_') + '_' + new Date(r.startMs).toISOString().slice(0, 16).replace(/[:T]/g, '-');
   const ride = { samples: s, startMs: r.startMs, label: r.label };
@@ -1282,6 +1548,23 @@ function Results({ onClose }) {
 }
 
 /* ---------------- app ---------------- */
+const SPRINT_EVS = [['f200', 'Flying 200'], ['f100', 'Flying 100'], ['ts', 'Team sprint'], ['keirin', 'Keirin']];
+const END_EVS = [['ip', 'Individual pursuit'], ['pr', 'Points race']];
+function EventPicker({ ver, bump }) {
+  const U = S.ui, tab = U.tab || 'sprint', evs = tab === 'sprint' ? SPRINT_EVS : END_EVS, cur = tab === 'sprint' ? (U.sprintEv || 'f200') : (U.endEv || 'ip');
+  const set = (k, v) => { U[k] = v; saveSettings(); bump(); };
+  return html`<div class="picker">
+    <div class="tabs">
+      <div class="seg big">${[['sprint', 'Sprint'], ['endurance', 'Endurance']].map(([k, n]) => html`<button key=${k} class=${tab === k ? 'on' : ''} onClick=${() => set('tab', k)}>${n}</button>`)}</div>
+      <div class="seg sex">${[['M', 'Men'], ['F', 'Women']].map(([k, n]) => html`<button key=${k} class=${SEXN() === k ? 'on' : ''} onClick=${() => { S.sex = k; applyTSLevels(); bump(); }}>${n}</button>`)}</div>
+    </div>
+    <div class="seg evs">${evs.map(([k, n]) => html`<button key=${k} class=${cur === k ? 'on' : ''} onClick=${() => set(tab === 'sprint' ? 'sprintEv' : 'endEv', k)}>${n}</button>`)}</div>
+    <div class="cards one">${
+      cur === 'f200' ? html`<${F200Card} ver=${ver} bump=${bump}/>` : cur === 'f100' ? html`<${F200Card} k="f100" ver=${ver} bump=${bump}/>` : cur === 'ts' ? html`<${TSCard} ver=${ver} bump=${bump}/>` :
+      cur === 'keirin' ? html`<${KeirinCard} bump=${bump}/>` : cur === 'ip' ? html`<${IPCard} ver=${ver} bump=${bump}/>` : html`<${PRCard} bump=${bump}/>`}</div>
+  </div>`;
+}
+
 function App() {
   const [ver, setVer] = useState(0); const bump = () => setVer(v => v + 1);
   const [drawer, setDrawer] = useState(false);
@@ -1289,9 +1572,10 @@ function App() {
   const riding = !!RUN.cur;
   return html`<div>
     ${riding ? html`<${HUD}/>` : html`<div class="home"><div class="wrap">
-      <div class="brand"><h1>FACTORS<span></span>SIMS</h1><p>Velodrome sprint lab: flying 200, flying 100, team sprint and keirin on a UCI 250 m track (R 23.5 m, ${TRACK_CFG.bendBankDeg}° bends, ${TRACK_CFG.straightBankDeg}° straights). Physics run at 60 Hz with banking energy exchange, centre-of-mass path, posture CdA and drafting.</p><button class="btn alt" onClick=${() => setDrawer(true)}>Settings & ghosts</button></div>
-      <${Connection} bump=${bump}/><${Presets}/>
-      <div class="cards"><${F200Card} ver=${ver} bump=${bump}/><${F200Card} k="f100" ver=${ver} bump=${bump}/><${TSCard} ver=${ver} bump=${bump}/><${KeirinCard} bump=${bump}/></div>
+      <div class="brand"><h1>FACTORS<span></span>SIMS</h1><p>Velodrome lab: sprint and endurance events on a UCI 250 m track (R 23.5 m, ${TRACK_CFG.bendBankDeg}° bends, ${TRACK_CFG.straightBankDeg}° straights). Physics run at 60 Hz with banking energy exchange, centre-of-mass path, posture CdA and drafting.</p><button class="btn alt" onClick=${() => setDrawer(true)}>Settings & ghosts</button></div>
+      <${Connection} bump=${bump}/>
+      <${EventPicker} ver=${ver} bump=${bump}/>
+      <${Presets}/>
     </div></div>`}
     <${SettingsDrawer} open=${drawer && !riding} close=${() => setDrawer(false)} bump=${bump}/>
     ${RUN.result ? html`<${Results} onClose=${() => { stopRun(); }}/>` : null}

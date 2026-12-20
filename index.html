@@ -79,6 +79,13 @@ details summary{cursor:pointer;color:var(--cyan);margin:6px 0}
 .ghosts{display:flex;flex-direction:column}
 .mcard input{background:#0f141d;border:1px solid var(--line);border-radius:8px;padding:8px}
 </style>
+<script>
+/* self-update: if the server has a newer build than this cached copy, reload with a cache-buster */
+window.BUILD_ID='20261219192807';
+(function(){ if(!/^https?:/.test(location.protocol)) return;
+  fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/BUILD_ID='([^']+)'/);
+    if(m&&m[1]!==window.BUILD_ID&&!sessionStorage.getItem('reloaded-'+m[1])){sessionStorage.setItem('reloaded-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);}}).catch(()=>{});})();
+</script>
 </head>
 <body>
 <canvas id="cv"></canvas>

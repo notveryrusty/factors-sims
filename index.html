@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .card h2{margin:0 0 4px;font-size:30px}.card h3{margin:12px 0 6px;font-size:19px;color:var(--dim)}.card h4{margin:10px 0 4px;font-size:16px;color:var(--dim)}.card p{color:var(--dim);margin:4px 0 10px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px}
 .ev{display:flex;flex-direction:column;gap:6px}.ev>.btn:last-child,.ev>.row-btns:last-child{margin-top:auto}
-.conn{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.conn .note{width:100%}
+.conn{display:block}.conn>.row-btns{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.conn .live{font-size:20px;font-weight:800;margin-left:auto}.devrow b{min-width:150px}.devrow .note{margin:0;display:inline;font-size:13px}.conn .grid3 label.f{flex-wrap:wrap}.conn select{min-width:230px;max-width:100%}.devrow .btn.sm{margin-left:auto}.conn .note{width:100%}
 .btn{background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:19px;letter-spacing:.03em;min-height:44px;cursor:pointer}
 .btn.alt{background:#2a1c3c;border:1px solid var(--line)}.btn.cy{background:linear-gradient(90deg,#ff3d9a,#a66bff);color:#fff}
 .btn:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
@@ -44,7 +44,7 @@ textarea{width:100%;background:#0f141d;border:1px solid var(--line);border-radiu
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#555;margin-right:6px}.dot.ok{background:var(--green)}
 .live{font:700 24px "Barlow Condensed",sans-serif}
 details summary{cursor:pointer;color:var(--cyan);margin:6px 0}
-.picker{margin:14px 0}.tabs{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.seg.big button{font-size:22px;padding:8px 22px;min-height:48px}.seg.sex button.on{background:linear-gradient(90deg,#ff3d9a,#a66bff);color:#fff;border-color:transparent}.seg.evs{margin-bottom:12px}.seg.evs button{font-size:18px;padding:8px 16px}.cards.one{grid-template-columns:minmax(0,760px)}.card.demo summary{font-weight:700;font-size:17px}.card.demo{margin-top:14px}.card.profile{padding:0;overflow:hidden}.phead{display:flex;gap:14px;align-items:center;padding:12px 16px;cursor:pointer;flex-wrap:wrap}.phead b{font-size:17px}.phead span{color:var(--mut,#b9a9cf);font-size:13px;flex:1}.phead em{font-style:normal;color:var(--cyan);font-weight:700}.pbody{padding:0 16px 16px}.looks{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;align-items:center}.looks>span{font-size:13px;color:#b9a9cf}button.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);margin:0 6px 4px 0;cursor:pointer;padding:0}button.sw.on{border:3px solid #fff;box-shadow:0 0 0 2px #ff3d9a}.btn.big{font-size:17px;padding:12px 20px}.modal.top{z-index:60}.mcard.small{max-width:520px}
+.picker{margin:14px 0}.tabs{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.seg.big button{font-size:22px;padding:8px 22px;min-height:48px}.seg.sex button.on{background:linear-gradient(90deg,#ff3d9a,#a66bff);color:#fff;border-color:transparent}.seg.evs{margin-bottom:12px}.seg.evs button{font-size:18px;padding:8px 16px}.cards.one{grid-template-columns:minmax(0,760px)}.card.demo summary{font-weight:700;font-size:17px}.card.demo{margin-top:14px}.devs{margin:10px 0}.devrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}.devrow span{font-size:13px;color:#b9a9cf}.btn.sm{padding:4px 10px;font-size:13px;min-height:0}.gearhint b{color:#ffc93c;font-size:12px}.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 14px;margin-top:8px}.card.profile{padding:0;overflow:hidden}.phead{display:flex;gap:14px;align-items:center;padding:12px 16px;cursor:pointer;flex-wrap:wrap}.phead b{font-size:17px}.phead span{color:var(--mut,#b9a9cf);font-size:13px;flex:1}.phead em{font-style:normal;color:var(--cyan);font-weight:700}.pbody{padding:0 16px 16px}.looks{display:grid;grid-template-columns:90px 1fr;gap:8px 12px;align-items:center}.looks>span{font-size:13px;color:#b9a9cf}button.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);margin:0 6px 4px 0;cursor:pointer;padding:0}button.sw.on{border:3px solid #fff;box-shadow:0 0 0 2px #ff3d9a}.btn.big{font-size:17px;padding:12px 20px}.modal.top{z-index:60}.mcard.small{max-width:520px}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);overflow:auto;background:#0f141d;border-left:1px solid var(--line);padding:18px;z-index:20}
 .dhead{display:flex;justify-content:space-between;align-items:center}
 /* HUD */
@@ -81,7 +81,7 @@ details summary{cursor:pointer;color:var(--cyan);margin:6px 0}
 </style>
 <script>
 /* self-update: if the server has a newer build than this cached copy, reload with a cache-buster */
-window.BUILD_ID='20261220130149';
+window.BUILD_ID='20261222162951';
 (function(){ if(!/^https?:/.test(location.protocol)) return;
   fetch(location.pathname+'?nocache='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/BUILD_ID='([^']+)'/);
     if(m&&m[1]!==window.BUILD_ID&&!sessionStorage.getItem('reloaded-'+m[1])){sessionStorage.setItem('reloaded-'+m[1],'1');location.replace(location.pathname+'?v='+m[1]);}}).catch(()=>{});})();
@@ -152,6 +152,7 @@ const DEFAULTS = {
   train: { lane: 0.15, ssDist: 250 },
   look: { kit: 0, skin: 1, hair: 0, body: 'M', name: 'You' },
   sex: 'M',
+  dev: { power: 'auto', curve: 'lemond', estFrom: 'auto', ring: 50, cog: 15, wheelMm: 2070, calib: 100, a: 3.0, b: 0.21 },
   ghostSel: { f200: ['target', 'pbtime', 'intl'], f100: ['target', 'pbtime', 'intl'], f250: ['target', 'pbtime'], ip: ['schedule'], kilo: ['target', 'national'], ts: ['bench'], keirin: [] },
   trainer: { control: true },
   ui: { view: 'fp', voice: true, tab: 'sprint', sprintEv: 'f200', endEv: 'ip' }
@@ -361,49 +362,95 @@ function beep(f = 880, dur = 0.14, vol = 0.25) { const a = audio(); if (!a) retu
 function say(txt) { if (!S.ui.voice || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.rate = 1.15; speechSynthesis.speak(u); } catch (e) {} }
 
 /* ---- Web Bluetooth: Cycling Power 0x1818 / 0x2A63, FTMS 0x1826 / 0x2AD2 (+0x2AD9 control) ---- */
-const BLE = { dev: null, power: 0, cad: null, tPow: 0, tCps: 0, crank: null, cp: null, ftms: false, q: Promise.resolve(), last: 0, lastKey: '', status: 'No device', name: '' };
-const SVC = { CPS: 0x1818, CPM: 0x2a63, FTMS: 0x1826, IBD: 0x2ad2, FCP: 0x2ad9 };
+/* ---------------- Bluetooth: several devices at once ----------------
+   A smart trainer (FTMS: resistance + power + cadence), a power meter (Cycling Power: watts + crank cadence),
+   a speed/cadence sensor (CSC: wheel or flywheel revs + crank revs) and a heart-rate strap can all be connected together.
+   Power and cadence each come from one chosen source; with no power device, watts can be estimated from a
+   dumb trainer's speed (LeMond Revolution fan, fluid trainer or your own curve). */
+const SVC = { CPS: 0x1818, CPM: 0x2a63, FTMS: 0x1826, IBD: 0x2ad2, FCP: 0x2ad9, CSC: 0x1816, CSCM: 0x2a5b, HRS: 0x180d, HRM: 0x2a37 };
+const BLE = { devs: [], power: 0, cad: null, hr: null, tPow: 0, src: '', cadSrc: '', cp: null, ftms: false, q: Promise.resolve(), last: 0, lastKey: '', status: 'No device', name: '', estV: null };
+// dumb-trainer power curves: P = a·v + b·v³ (v in m/s of "virtual" wheel speed), scaled for air density
+const EST_CURVES = {
+  lemond: { name: 'LeMond Revolution (fan)', a: 3.0, b: 0.21, rho: true },
+  fluid: { name: 'Fluid trainer (Kinetic-style)', a: 5.24482 * 2.23694, b: 0.019168 * 2.23694 ** 3, rho: false },
+  custom: { name: 'Custom curve', a: null, b: null, rho: true }
+};
 function bleNotify() { window.dispatchEvent(new Event('ble')); }
+const fresh = (t, ms = 3000) => t && performance.now() - t < ms;
+function devRoles(d) { const r = []; if (d.ftms) r.push(d.cp ? 'Smart trainer (resistance)' : 'Trainer'); else if (d.cps) r.push('Power meter'); if (d.csc) r.push('Speed / cadence'); if (d.hrs) r.push('Heart rate'); return r; }
 async function bleConnect() {
   if (!navigator.bluetooth) { BLE.status = 'This browser has no Web Bluetooth. Use Chrome or Edge on a laptop, from a local file or https.'; bleNotify(); return; }
   try {
-    const pick = navigator.bluetooth.requestDevice({ filters: [{ services: [SVC.FTMS] }, { services: [SVC.CPS] }, { namePrefix: 'KICKR' }, { namePrefix: 'Wahoo' }, { namePrefix: 'Wattbike' }, { namePrefix: 'Atom' }], optionalServices: [SVC.FTMS, SVC.CPS] });
-    BLE.status = 'Pick your trainer in the Chrome pop-up…'; bleNotify();
+    const pick = navigator.bluetooth.requestDevice({ filters: [{ services: [SVC.FTMS] }, { services: [SVC.CPS] }, { services: [SVC.CSC] }, { services: [SVC.HRS] }, { namePrefix: 'KICKR' }, { namePrefix: 'Wahoo' }, { namePrefix: 'Wattbike' }, { namePrefix: 'Atom' }, { namePrefix: 'ASSIOMA' }, { namePrefix: 'Stages' }],
+      optionalServices: [SVC.FTMS, SVC.CPS, SVC.CSC, SVC.HRS] });
+    BLE.status = 'Pick a device in the Chrome pop-up…'; bleNotify();
     const dev = await pick; audio();
-    BLE.status = 'Connecting to ' + (dev.name || 'trainer') + '…'; bleNotify();
-    BLE.dev = dev; BLE.name = dev.name || 'Trainer'; dev.addEventListener('gattserverdisconnected', () => { BLE.status = 'Disconnected'; BLE.ftms = false; bleNotify(); });
+    if (BLE.devs.some(d => d.dev.id === dev.id && d.dev.gatt && d.dev.gatt.connected)) { BLE.status = (dev.name || 'That device') + ' is already connected.'; bleNotify(); return; }
+    BLE.status = 'Connecting to ' + (dev.name || 'device') + '…'; bleNotify();
+    const d = { dev, name: dev.name || 'Device', power: 0, tPow: 0, cad: null, tCad: 0, crank: null, wheel: null, vWheel: 0, tWheel: 0, hr: null, tHr: 0, ftms: false, cps: false, csc: false, hrs: false, cp: null };
+    dev.addEventListener('gattserverdisconnected', () => { BLE.devs = BLE.devs.filter(x => x !== d); if (BLE.cp === d.cp) { BLE.cp = null; BLE.ftms = false; } BLE.status = d.name + ' disconnected'; resolveBLE(); bleNotify(); });
     const srv = await dev.gatt.connect();
-    try { const cs = await srv.getPrimaryService(SVC.CPS); const ch = await cs.getCharacteristic(SVC.CPM); await ch.startNotifications(); ch.addEventListener('characteristicvaluechanged', e => onCPM(e.target.value)); } catch (e) {}
-    try {
-      const fs = await srv.getPrimaryService(SVC.FTMS); const ibd = await fs.getCharacteristic(SVC.IBD); await ibd.startNotifications(); ibd.addEventListener('characteristicvaluechanged', e => onIBD(e.target.value));
-      try { BLE.cp = await fs.getCharacteristic(SVC.FCP); await BLE.cp.startNotifications(); await cpWrite([0x00]); await cpWrite([0x07]); BLE.ftms = true; } catch (e) {}
-    } catch (e) {}
-    BLE.status = 'Connected · ' + BLE.name + (BLE.ftms ? ' · resistance control' : ' · power only'); bleNotify();
+    const sub = async (svc, chr, fn) => { const s = await srv.getPrimaryService(svc); const c = await s.getCharacteristic(chr); await c.startNotifications(); c.addEventListener('characteristicvaluechanged', e => { fn(e.target.value, d); resolveBLE(); }); return s; };
+    try { await sub(SVC.CPS, SVC.CPM, onCPM); d.cps = true; } catch (e) {}
+    try { const fs = await sub(SVC.FTMS, SVC.IBD, onIBD); d.ftms = true;
+      try { d.cp = await fs.getCharacteristic(SVC.FCP); await d.cp.startNotifications(); if (!BLE.cp) { BLE.cp = d.cp; await cpWrite([0x00]); await cpWrite([0x07]); BLE.ftms = true; } } catch (e) { d.cp = null; } } catch (e) {}
+    try { await sub(SVC.CSC, SVC.CSCM, onCSC); d.csc = true; } catch (e) {}
+    try { await sub(SVC.HRS, SVC.HRM, onHR); d.hrs = true; } catch (e) {}
+    BLE.devs.push(d); BLE.name = BLE.devs.map(x => x.name).join(' + ');
+    BLE.status = 'Connected · ' + d.name + ' · ' + (devRoles(d).join(', ') || 'no supported data'); resolveBLE(); bleNotify();
   } catch (e) {
     const m = String(e && e.message || e);
     BLE.status = /permissions policy|disallowed|SecurityError|not allowed in this context/i.test(m + (e && e.name)) && window.top !== window
       ? 'Bluetooth is blocked inside this preview. Open the Factors sims website (or the downloaded file) directly in Chrome and connect there.'
-      : /cancel/i.test(m) ? 'No device picked. Spin the pedals to wake the trainer, close Zwift / the Wahoo app, then press Connect again.'
+      : /cancel/i.test(m) ? 'No device picked. Spin the pedals to wake the trainer or sensor, close Zwift / the Wahoo app, then try again.'
       : /globally disabled|adapter not available|bluetooth.*(off|unavailable)/i.test(m) ? 'Chrome can\'t reach Bluetooth. Turn Bluetooth on (on a Mac also allow Chrome under System Settings → Privacy & Security → Bluetooth) and try again.'
       : 'Not connected: ' + m;
     bleNotify(); }
 }
-function cpWrite(bytes) { if (!BLE.cp) return Promise.resolve(); BLE.q = BLE.q.then(() => BLE.cp.writeValueWithResponse ? BLE.cp.writeValueWithResponse(new Uint8Array(bytes)) : BLE.cp.writeValue(new Uint8Array(bytes))).catch(() => {}); return BLE.q; }
+function bleDisconnect(d) { try { d.dev.gatt.disconnect(); } catch (e) {} }
+function cpWrite(bytes) { if (!BLE.cp) return Promise.resolve(); const cp = BLE.cp; BLE.q = BLE.q.then(() => cp.writeValueWithResponse ? cp.writeValueWithResponse(new Uint8Array(bytes)) : cp.writeValue(new Uint8Array(bytes))).catch(() => {}); return BLE.q; }
+// crank revolutions → rpm (shared by power meters and CSC sensors)
+function crankCad(d, rv, tm) { const c = d.crank, now = performance.now();
+  if (c) { const dr = (rv - c.r) & 0xffff, dt = ((tm - c.t) & 0xffff) / 1024; if (dr > 0 && dt > 0) { d.cad = dr / dt * 60; d.tCad = now; c.last = now; } else if (now - c.last > 2500) { d.cad = 0; d.tCad = now; } }
+  d.crank = { r: rv, t: tm, last: c ? c.last : now }; }
 // raw values at the sensor's own rate, no smoothing
-function onCPM(dv) { try {
-  const f = dv.getUint16(0, true); let o = 2; BLE.power = Math.max(0, dv.getInt16(o, true)); o += 2; BLE.tPow = BLE.tCps = performance.now();
+function onCPM(dv, d) { try {
+  const f = dv.getUint16(0, true); let o = 2; d.power = Math.max(0, dv.getInt16(o, true)); o += 2; d.tPow = performance.now();
   if (f & 1) o += 1; if (f & 4) o += 2; if (f & 16) o += 6;
-  if ((f & 32) && dv.byteLength >= o + 4) { const rv = dv.getUint16(o, true), tm = dv.getUint16(o + 2, true), c = BLE.crank;
-    if (c) { const dr = (rv - c.r) & 0xffff, dt = ((tm - c.t) & 0xffff) / 1024; if (dr > 0 && dt > 0) { BLE.cad = dr / dt * 60; c.last = performance.now(); } else if (performance.now() - c.last > 2500) BLE.cad = 0; }
-    BLE.crank = { r: rv, t: tm, last: c ? c.last : performance.now() }; }
+  if ((f & 32) && dv.byteLength >= o + 4) crankCad(d, dv.getUint16(o, true), dv.getUint16(o + 2, true));
 } catch (e) {} }
-function onIBD(dv) { try {
-  const f = dv.getUint16(0, true); let o = 2; if (!(f & 1)) o += 2; if (f & 2) o += 2; let cad = null;
-  if (f & 4) { cad = dv.getUint16(o, true) / 2; o += 2; } if (f & 8) o += 2; if (f & 16) o += 3; if (f & 32) o += 2;
-  if (f & 64) { const p = dv.getInt16(o, true); if (performance.now() - BLE.tCps > 1500) { BLE.power = Math.max(0, p); BLE.tPow = performance.now(); } }
-  if (cad !== null && performance.now() - BLE.tCps > 1500) BLE.cad = cad;
+function onIBD(dv, d) { try {
+  const f = dv.getUint16(0, true); let o = 2; if (!(f & 1)) o += 2; if (f & 2) o += 2;
+  if (f & 4) { d.ibdCad = dv.getUint16(o, true) / 2; d.tIbdCad = performance.now(); o += 2; } if (f & 8) o += 2; if (f & 16) o += 3; if (f & 32) o += 2;
+  if (f & 64) { d.ibdPow = Math.max(0, dv.getInt16(o, true)); d.tIbdPow = performance.now(); }
 } catch (e) {} }
-const bleLive = () => BLE.dev && BLE.dev.gatt && BLE.dev.gatt.connected && performance.now() - BLE.tPow < 3000;
+function onCSC(dv, d) { try {
+  const f = dv.getUint8(0); let o = 1;
+  if (f & 1) { const rv = dv.getUint32(o, true), tm = dv.getUint16(o + 4, true), w = d.wheel, now = performance.now(); o += 6;
+    if (w) { const dr = rv - w.r, dt = ((tm - w.t) & 0xffff) / 1024; if (dr > 0 && dt > 0) { d.vWheel = dr * (S.dev.wheelMm / 1000) / dt; d.tWheel = now; w.last = now; } else if (now - w.last > 2500) { d.vWheel = 0; d.tWheel = now; } }
+    d.wheel = { r: rv, t: tm, last: w ? w.last : now }; }
+  if (f & 2) crankCad(d, dv.getUint16(o, true), dv.getUint16(o + 2, true));
+} catch (e) {} }
+function onHR(dv, d) { try { const f = dv.getUint8(0); d.hr = f & 1 ? dv.getUint16(1, true) : dv.getUint8(1); d.tHr = performance.now(); } catch (e) {} }
+// pick where power, cadence and heart rate come from
+function resolveBLE() {
+  const D = BLE.devs, want = S.dev.power;
+  const trainer = D.find(d => d.ftms), meter = D.find(d => d.cps && !d.ftms && fresh(d.tPow)), tPow = trainer ? (fresh(trainer.tPow, 1500) ? [trainer.power, trainer.tPow] : fresh(trainer.tIbdPow) ? [trainer.ibdPow, trainer.tIbdPow] : null) : null;
+  const cadDev = (meter && fresh(meter.tCad)) ? meter : D.find(d => d.csc && fresh(d.tCad)) || (trainer && fresh(trainer.tCad) ? trainer : null);
+  BLE.cad = cadDev ? cadDev.cad : trainer && fresh(trainer.tIbdCad) ? trainer.ibdCad : null; BLE.cadSrc = cadDev ? cadDev.name : trainer && fresh(trainer.tIbdCad) ? trainer.name : '';
+  const hrDev = D.find(d => d.hrs && fresh(d.tHr, 5000)); BLE.hr = hrDev ? hrDev.hr : null;
+  const est = () => { // dumb trainer: virtual speed from a flywheel/wheel sensor, else cadence × trainer gear
+    const C = EST_CURVES[S.dev.curve] || EST_CURVES.lemond, a = C.a ?? S.dev.a, b = C.b ?? S.dev.b, sp = D.find(d => d.csc && fresh(d.tWheel));
+    let v = null; if (S.dev.estFrom !== 'cadence' && sp) v = sp.vWheel; else if (BLE.cad != null) v = BLE.cad / 60 * (S.dev.ring / S.dev.cog) * (S.dev.wheelMm / 1000);
+    if (v == null) return null; BLE.estV = v; const rho = C.rho ? RHO / 1.225 : 1; return Math.max(0, (a * v + b * v ** 3) * rho * (S.dev.calib / 100)); };
+  let p = null, src = '';
+  if (want === 'meter' || want === 'auto') { if (meter) { p = [meter.power, meter.tPow]; src = meter.name + ' (power meter)'; } }
+  if (!p && (want === 'trainer' || want === 'auto') && tPow) { p = tPow; src = trainer.name + ' (trainer)'; }
+  if (!p && (want === 'estimate' || (want === 'auto' && !trainer && !meter))) { const e = est(); if (e != null) { p = [e, performance.now()]; src = 'Estimated · ' + (EST_CURVES[S.dev.curve] || EST_CURVES.lemond).name; } }
+  if (p) { BLE.power = p[0]; BLE.tPow = p[1]; BLE.src = src; } else { BLE.src = ''; }
+  BLE.dev = D[0] ? D[0].dev : null;
+}
+const bleLive = () => { resolveBLE(); return BLE.devs.some(d => d.dev.gatt && d.dev.gatt.connected) && !!BLE.src && performance.now() - BLE.tPow < 3000; };
 // FTMS sim: grade follows banking slope, wind coefficient follows CdA and draft
 function trainerTick(r, extraGrade = 0) {
   if (!BLE.ftms || !S.trainer.control) return; const now = performance.now();
@@ -461,11 +508,12 @@ function toFIT(ride) {
   const fitTs = ms => Math.floor(ms / 1000) - 631065600;
   const s = ride.samples, t0 = fitTs(ride.startMs), dur = s.length ? s[s.length - 1].t : 0, dist = s.length ? s[s.length - 1].dist - s[0].dist : 0;
   def(0, 0, [[0, 'enum'], [1, 'u16'], [2, 'u16'], [3, 'u32z'], [4, 'u32']]); rec(0, [4, 255, 1, 12345, t0]);
-  def(1, 20, [[253, 'u32'], [5, 'u32'], [6, 'u16'], [7, 'u16'], [4, 'u8']]);
+  def(1, 20, [[253, 'u32'], [5, 'u32'], [6, 'u16'], [7, 'u16'], [4, 'u8'], [3, 'u8']]);
   for (let sec = 0; sec <= Math.floor(dur); sec++) {           // 1 Hz averages (FIT timestamps are whole seconds)
     const seg = s.filter(q => q.t >= sec && q.t < sec + 1); if (!seg.length) continue; const last = seg[seg.length - 1];
     const P = seg.reduce((a, q) => a + q.P, 0) / seg.length, v = seg.reduce((a, q) => a + q.v, 0) / seg.length, c = seg.reduce((a, q) => a + (q.cad || 0), 0) / seg.length;
-    rec(1, [t0 + sec, Math.round((last.dist - s[0].dist) * 100), Math.round(v * 1000), Math.round(P), Math.min(254, Math.round(c))]);
+    const hrs = seg.filter(q => q.hr), hr = hrs.length ? hrs.reduce((a, q) => a + q.hr, 0) / hrs.length : 255;
+    rec(1, [t0 + sec, Math.round((last.dist - s[0].dist) * 100), Math.round(v * 1000), Math.round(P), Math.min(254, Math.round(c)), Math.min(255, Math.round(hr))]);
   }
   def(2, 19, [[253, 'u32'], [2, 'u32'], [7, 'u32'], [8, 'u32'], [9, 'u32'], [0, 'enum'], [1, 'enum']]); rec(2, [t0 + Math.ceil(dur), t0, Math.round(dur * 1000), Math.round(dur * 1000), Math.round(dist * 100), 9, 1]);
   def(3, 18, [[253, 'u32'], [2, 'u32'], [7, 'u32'], [8, 'u32'], [9, 'u32'], [5, 'enum'], [6, 'enum'], [0, 'enum'], [1, 'enum'], [25, 'u16'], [26, 'u16']]); rec(3, [t0 + Math.ceil(dur), t0, Math.round(dur * 1000), Math.round(dur * 1000), Math.round(dist * 100), 2, 13, 8, 1, 0, 1]);
@@ -1623,11 +1671,11 @@ function tickRun(dtReal) {
       RUN.peak = Math.max(RUN.peak, P); RUN.p3.push([run.t, P]); while (RUN.p3.length && run.t - RUN.p3[0][0] > 3) RUN.p3.shift();
       if (run.t >= RUN.nextRec) {
         RUN.nextRec += 0.1; if (RUN.nextRec < run.t) RUN.nextRec = run.t + 0.1;
-        const me = run.me; RUN.samples.push({ t: +run.t.toFixed(2), dist: me.dist, v: me.v, P, cad: bleLive() && BLE.cad != null ? BLE.cad : cadOf(me), y: me.y, st: me.posture === 'standing' });
+        const me = run.me; RUN.samples.push({ t: +run.t.toFixed(2), dist: me.dist, v: me.v, P, cad: bleLive() && BLE.cad != null ? BLE.cad : cadOf(me), hr: BLE.hr || null, y: me.y, st: me.posture === 'standing' });
         if (RUN.team) run.team.forEach((r, i) => RUN.team[i].push([+run.t.toFixed(2), +r.dist.toFixed(3), +r.y.toFixed(3), +r.v.toFixed(3)]));
       }
     }
-    if (run.done) { RUN.result = Object.assign(run.result(), { samples: RUN.samples, team: RUN.team, startMs: RUN.startMs, label: RUN.label, s0: run.me.s0, bot: RUN.bot && !bleLive(), source: bleLive() ? 'trainer' : RUN.bot ? 'demo rider' : 'keyboard', profile: JSON.parse(JSON.stringify(S.rider)), startOpts: run.startOpts }); History.add(RUN.result); emit(); break; }
+    if (run.done) { RUN.result = Object.assign(run.result(), { samples: RUN.samples, team: RUN.team, startMs: RUN.startMs, label: RUN.label, s0: run.me.s0, bot: RUN.bot && !bleLive(), source: bleLive() ? (BLE.src || 'trainer') : RUN.bot ? 'demo rider' : 'keyboard', profile: JSON.parse(JSON.stringify(S.rider)), startOpts: run.startOpts }); History.add(RUN.result); emit(); break; }
   }
   trainerTick(run.me, run.phase === 'gate' ? 18 : 0);
 }
@@ -1662,13 +1710,29 @@ function Check({ checked, onChange, children }) { return html`<label class="chk"
 function Connection({ bump }) {
   const [, t] = useState(0);
   useEffect(() => { const h = () => t(x => x + 1); window.addEventListener('ble', h); const id = setInterval(h, 500); return () => { window.removeEventListener('ble', h); clearInterval(id); }; }, []);
-  const live = bleLive();
+  const live = bleLive(), D = S.dev, set = (k, v) => { D[k] = v; saveSettings(); resolveBLE(); bump(); };
+  const est = D.power === 'estimate' || (D.power === 'auto' && BLE.src.startsWith('Estimated'));
   return html`<div class="card conn">
-    <button class="btn cy" onClick=${bleConnect}>Connect trainer / power meter</button>
-    <div><span class=${'dot ' + (live ? 'ok' : '')}></span>${BLE.status && BLE.status !== 'No device' ? BLE.status : 'No trainer · keyboard / watt-slider mode'}</div>
-    <div class="live">${live ? Math.round(BLE.power) + ' W · ' + (BLE.cad != null ? Math.round(BLE.cad) : '–') + ' rpm' : '– W'}</div>
+    <div class="row-btns"><button class="btn cy" onClick=${bleConnect}>${BLE.devs.length ? 'Add another device' : 'Connect trainer / power meter'}</button>
+      <div><span class=${'dot ' + (live ? 'ok' : '')}></span>${BLE.status && BLE.status !== 'No device' ? BLE.status : 'No device · keyboard / watt-slider mode'}</div>
+      <div class="live">${live ? Math.round(BLE.power) + ' W · ' + (BLE.cad != null ? Math.round(BLE.cad) : '–') + ' rpm' + (BLE.hr ? ' · ' + BLE.hr + ' bpm' : '') : '– W'}</div></div>
+    ${BLE.devs.length ? html`<div class="devs">${BLE.devs.map(d => html`<div class="devrow" key=${d.dev.id}><b>${d.name}</b><span>${devRoles(d).join(' · ') || 'connected'}</span>
+      <span class="note">${fresh(d.tPow) ? Math.round(d.power) + ' W ' : ''}${fresh(d.tCad) ? Math.round(d.cad) + ' rpm ' : ''}${fresh(d.tWheel) ? fmt(d.vWheel * 3.6, 1) + ' km/h wheel ' : ''}${fresh(d.tHr, 5000) ? d.hr + ' bpm' : ''}</span>
+      <button class="btn alt sm" onClick=${() => bleDisconnect(d)}>Disconnect</button></div>`)}
+      <div class="note">Using ${BLE.src || 'no power source yet'}${BLE.cadSrc ? ' · cadence from ' + BLE.cadSrc : ''}${BLE.cp ? ' · resistance from ' + (BLE.devs.find(d => d.cp === BLE.cp) || {}).name : ' · no resistance control'}.</div></div>` : null}
+    <div class="grid3"><label class="f"><span>Power from</span><select value=${D.power} onChange=${e => set('power', e.target.value)}>
+        <option value="auto">Automatic (power meter, then trainer, then estimate)</option><option value="trainer">Smart trainer</option><option value="meter">Power meter (pedals / crank)</option><option value="estimate">Estimate from speed or cadence (dumb trainer)</option></select></label>
+      ${est ? html`<label class="f"><span>Trainer curve</span><select value=${D.curve} onChange=${e => set('curve', e.target.value)}>${Object.entries(EST_CURVES).map(([k, c]) => html`<option key=${k} value=${k}>${c.name}</option>`)}</select></label>
+      <label class="f"><span>Speed from</span><select value=${D.estFrom} onChange=${e => set('estFrom', e.target.value)}><option value="auto">Flywheel / wheel sensor if connected</option><option value="cadence">Cadence × trainer gear</option></select></label>` : null}</div>
+    ${est ? html`<div class="grid3">
+      <label class="f"><span>Trainer gear: ring</span><input type="number" value=${D.ring} onChange=${e => set('ring', +e.target.value || 50)}/></label>
+      <label class="f"><span>Trainer gear: cog</span><input type="number" value=${D.cog} onChange=${e => set('cog', +e.target.value || 15)}/></label>
+      <label class="f"><span>Sensor circumference (mm)</span><input type="number" value=${D.wheelMm} onChange=${e => set('wheelMm', +e.target.value || 2070)}/></label>
+      <label class="f"><span>Calibration (%)</span><input type="number" step="1" value=${D.calib} onChange=${e => set('calib', +e.target.value || 100)}/></label>
+      ${D.curve === 'custom' ? html`<label class="f"><span>a (W per m/s)</span><input type="number" step="0.1" value=${D.a} onChange=${e => set('a', +e.target.value)}/></label><label class="f"><span>b (W per (m/s)³)</span><input type="number" step="0.005" value=${D.b} onChange=${e => set('b', +e.target.value)}/></label>` : null}</div>
+      <div class="note">Estimated watts are a guide, not a power meter: expect roughly 5–15% error, and sprints read low while the flywheel spins up. For a LeMond, a speed sensor on the chainstay next to the flywheel magnet (2070 mm) is the most consistent; cadence × gear works too. If you have a power meter, ride with it once and set the calibration % so the two agree. ${BLE.estV != null ? 'Virtual speed now ' + fmt(BLE.estV * 3.6, 1) + ' km/h.' : ''}</div>` : null}
     <${Check} checked=${RUN.autoRider} onChange=${v => { RUN.autoRider = v; bump(); }}>Demo rider pedals for me (otherwise W/S or arrow keys set watts)</${Check}>
-    <div class="note">Cycling Power (0x1818) and FTMS (0x1826) devices. Values are used raw at the sensor's own rate. Chrome or Edge only (Safari has no Web Bluetooth). Close Zwift and the Wahoo app first.</div>
+    <div class="note">Connect several at once: a smart trainer, power-meter pedals or crank, a speed/cadence sensor and a heart-rate strap. With a smart trainer and a power meter together, the trainer sets the resistance and the power meter gives the watts. Chrome or Edge only (Safari has no Web Bluetooth). Close Zwift and the Wahoo app first.</div>
   </div>`;
 }
 
@@ -1831,6 +1895,16 @@ function ProfileCard({ ver, bump }) {
         <input type="file" accept=".json" ref=${fileRef} style=${{ display: 'none' }} onChange=${e => e.target.files[0] && importP(e.target.files[0])}/></div><div class="note">${msg}</div>
     </div>` : null}</div>`;
 }
+// gear check: legs turning at a different speed than the app's gear says means the trainer gear and profile gear don't match
+const GEAR = { t: 0, bad: 0, last: 0, txt: '' };
+function gearHint(me, live) {
+  const now = performance.now(), dt = Math.min(0.5, (now - (GEAR.last || now)) / 1000); GEAR.last = now;
+  if (!live || BLE.cad == null || BLE.cad < 50 || me.v < 7 || me.posture === 'standing' || BLE.src.startsWith('Estimated')) { GEAR.bad = Math.max(0, GEAR.bad - dt); return GEAR.bad > 6 ? GEAR.txt : ''; }
+  const vc = cadOf(me), diff = (BLE.cad - vc) / vc;
+  if (Math.abs(diff) > 0.1) GEAR.bad = Math.min(12, GEAR.bad + dt); else GEAR.bad = Math.max(0, GEAR.bad - dt * 2);
+  if (GEAR.bad > 6) { const r = me.v / (BLE.cad / 60 * S.rider.circ); GEAR.txt = Math.round(BLE.cad) + ' vs ' + Math.round(vc) + ' rpm · trainer gear ≈ ' + fmt(inchesOf(r), 0) + '" (profile ' + fmt(inchesOf(myRatio()), 0) + '")'; return GEAR.txt; }
+  return '';
+}
 function SettingsDrawer({ open, close, bump }) {
   if (!open) return null;
   return html`<div class="drawer"><div class="dhead"><h2>Settings</h2><button class="btn alt" onClick=${close}>Close</button></div>
@@ -1879,7 +1953,7 @@ function HUD() {
       <div><span class="big">${fmt(me.v * 3.6, 1)}</span><span class="unit">km/h</span></div>
       <div class="r"><span>Power</span><b>${Math.round(P)} W</b></div><div class="r"><span>3 s</span><b>${Math.round(p3)} W</b></div>
       <div class="r"><span>Peak</span><b>${Math.round(RUN.peak)} W</b></div><div class="r"><span>W/kg</span><b>${fmt(wkg, 1)}</b></div>
-      <div class="r"><span>Virtual cadence</span><b>${Math.round(cadOf(me))} rpm</b></div><div class="r"><span>Actual cadence</span><b>${live && BLE.cad != null ? Math.round(BLE.cad) + ' rpm' : '–'}</b></div>
+      <div class="r"><span>Virtual cadence</span><b>${Math.round(cadOf(me))} rpm</b></div><div class="r"><span>Actual cadence</span><b>${live && BLE.cad != null ? Math.round(BLE.cad) + ' rpm' : '–'}</b></div>${BLE.hr ? html`<div class="r"><span>Heart rate</span><b>${BLE.hr} bpm</b></div>` : null}${gearHint(me, live) ? html`<div class="r gearhint"><span>Gear check</span><b>${gearHint(me, live)}</b></div>` : null}
       <div class="r"><span>Draft</span><b class=${me.draftF < 0.97 ? 'good' : ''}>${me.draftF < 0.97 ? '−' + Math.round((1 - me.draftF) * 100) + '% aero drag' : 'none'}</b></div>
       <div class="r"><span>Banking</span><b class=${me.gravW > 20 ? 'good' : me.gravW < -20 ? 'warn' : ''}>${me.gravW >= 0 ? '+' : ''}${Math.round(me.gravW)} W ${me.gravW > 20 ? 'gravity assist' : me.gravW < -20 ? 'climbing' : ''}</b></div>
     </div>
@@ -1892,7 +1966,7 @@ function HUD() {
     ${cue ? html`<div class="cue" style=${{ color: cue.color }}>${cue.text}<div class="cuesub">${cue.sub}</div></div>` : null}
     <div class="box bottom">
       <div class="seg">${[['fp', 'First person'], ['follow', 'Follow'], ['iso', 'Isometric'], ['top', 'Top-down']].map(([k, l]) => html`<button key=${k} class=${RUN.view === k ? 'on' : ''} onClick=${() => { RUN.view = k; S.ui.view = k; saveSettings(); }}>${l}</button>`)}</div>
-      ${live ? html`<span class="note">Trainer: ${Math.round(BLE.power)} W</span>` : html`<span class="wattctl"><span class="note">${RUN.bot ? 'Demo rider' : 'Keyboard watts'}</span><input type="range" min="0" max="2500" step="25" value=${RUN.bot ? Math.round(P) : RUN.manualW} onInput=${e => { RUN.bot = false; RUN.manualW = +e.target.value; }}/><b>${Math.round(RUN.bot ? P : RUN.manualW)} W</b></span>`}
+      ${live ? html`<span class="note">${BLE.src.startsWith('Estimated') ? 'Estimated' : 'Live'}: ${Math.round(BLE.power)} W</span>` : html`<span class="wattctl"><span class="note">${RUN.bot ? 'Demo rider' : 'Keyboard watts'}</span><input type="range" min="0" max="2500" step="25" value=${RUN.bot ? Math.round(P) : RUN.manualW} onInput=${e => { RUN.bot = false; RUN.manualW = +e.target.value; }}/><b>${Math.round(RUN.bot ? P : RUN.manualW)} W</b></span>`}
       <button class="btn alt" onClick=${endRide}>${RUN.cur && RUN.cur.endless ? 'Finish (Esc)' : 'End (Esc)'}</button></div>
   </div>`;
 }
